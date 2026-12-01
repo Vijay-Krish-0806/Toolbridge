@@ -1,5 +1,11 @@
+/**
+ * Configuration from environment variables, checked with Zod at startup. Each loader turns
+ * `process.env` (all strings, maybe missing) into a typed object, or throws listing every problem.
+ * `z.coerce.number()` turns "4096" into 4096; defaults make a local Ollama work with no setup.
+ */
 import { z } from 'zod';
 
+/** The LLM env variables. */
 const envSchema = z.object({
   /** Any OpenAI-compatible server. Ollama serves one at /v1. */
   LLM_BASE_URL: z.url().default('http://127.0.0.1:11434/v1'),
@@ -19,6 +25,7 @@ const envSchema = z.object({
   LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(256).default(4096),
 });
 
+/** The checked LLM settings. */
 export interface LLMConfig {
   baseURL: string;
   model: string;
@@ -44,6 +51,7 @@ export function loadLLMConfig(env: NodeJS.ProcessEnv = process.env): LLMConfig {
   };
 }
 
+/** The host API env variables, for the Phase 1 hand-written tools and the chat CLI. */
 const hostApiEnvSchema = z.object({
   /** The host store API that the hand-written tools call. */
   HOST_API_URL: z.url().default('http://127.0.0.1:3000'),
@@ -53,6 +61,7 @@ const hostApiEnvSchema = z.object({
   HOST_API_PASSWORD: z.string().min(1),
 });
 
+/** The checked host API settings. */
 export interface HostApiConfig {
   baseUrl: string;
   email: string;

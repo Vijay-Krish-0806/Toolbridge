@@ -18,8 +18,11 @@ import type { ToolDefinition } from '@toolbridge/spec-compiler';
 import { loadMcpServerConfig } from '../config.js';
 import { createRuntime } from '../server.js';
 
+/** packages/mcp-server (this script runs from its dist/scripts folder). */
 const PACKAGE_DIR = resolve(import.meta.dirname, '../..');
+/** The repo's .env, passed to the server process the check starts. */
 const ENV_FILE = resolve(PACKAGE_DIR, '../../.env');
+/** Failed checks so far; the script exits non-zero if any failed. */
 let failures = 0;
 /** The staff role the server under test logs in as, and the tools only the owner may use. */
 let role: 'support' | 'owner' = 'support';
@@ -38,6 +41,7 @@ function childEnv(): Record<string, string> {
   );
 }
 
+/** A tool call's result as the check reads it: error flag, raw text, and parsed JSON if any. */
 interface CallOutcome {
   isError: boolean;
   text: string;

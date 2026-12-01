@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import type { EmbeddingProvider } from './provider.js';
 
+/** Settings for the Ollama adapter (usually built from EmbeddingConfig). */
 export interface OllamaEmbeddingOptions {
   /** Ollama's root URL, without /v1, for example http://127.0.0.1:11434. */
   baseUrl: string;
@@ -25,8 +26,13 @@ Query:{query}` (model card, huggingface.co/Qwen/Qwen3-Embedding-0.6B).
   queryInstruction?: string;
 }
 
+/** The part of Ollama's `/api/embed` reply we use. Checked, because it comes over the network. */
 const embedResponse = z.object({ embeddings: z.array(z.array(z.number())) });
 
+/**
+ * The EmbeddingProvider ADAPTER for a local Ollama server. Swapping to a hosted embedding API
+ * means writing another class with the same two methods; nothing else changes.
+ */
 export class OllamaEmbeddingProvider implements EmbeddingProvider {
   readonly model: string;
   readonly dimensions: number;

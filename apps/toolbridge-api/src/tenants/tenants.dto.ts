@@ -1,3 +1,6 @@
+/**
+ * Validated request bodies for the tenant routes.
+ */
 import {
   ArrayMaxSize,
   IsArray,
@@ -12,12 +15,14 @@ import {
 
 import { MAX_ORIGINS } from '../auth/origins.js';
 
+/** POST /admin/tenants. */
 export class CreateTenantDto {
   @IsString()
   @Length(1, 80)
   name!: string;
 }
 
+/** Creating an API key for the calling tenant. The key itself is shown once in the reply. */
 export class CreateApiKeyDto {
   /** What the key is for, for example "ci" or "mcp-server". */
   @IsString()

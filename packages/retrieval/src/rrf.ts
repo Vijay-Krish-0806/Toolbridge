@@ -12,6 +12,7 @@
 /** MongoDB's documented rank constant. It flattens the curve: rank 1 is not worth 10 x rank 10. */
 export const RRF_RANK_CONSTANT = 60;
 
+/** One search's results to fuse (for example the vector list or the keyword list). */
 export interface RankedList {
   /** Item ids, best first. */
   ids: string[];

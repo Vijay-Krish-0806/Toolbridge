@@ -1,3 +1,7 @@
+/**
+ * Protection for tenants' APIs and for the platform (Step 4.5, ADR 0041): a per-tenant RATE
+ * LIMITER in Redis (shared by every process) and per-API CIRCUIT BREAKERS (in memory, per process).
+ */
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { CircuitBreaker } from '@toolbridge/agent-core';
 import { Redis } from 'ioredis';
@@ -39,6 +43,7 @@ return { allowed, wait }
 /** What is limited, per tenant. */
 export type RateName = 'runs' | 'tool-calls';
 
+/** The per-tenant limits, one token bucket per tenant and RateName, shared by all processes. */
 @Injectable()
 export class RateLimiter implements OnApplicationShutdown {
   private readonly redis: Redis;
@@ -75,6 +80,7 @@ export class RateLimiter implements OnApplicationShutdown {
     return { allowed: allowed === 1, retryAfterMs: wait };
   }
 
+  /** Closes the Redis connection when the process stops (Nest shutdown hook). */
   onApplicationShutdown(): void {
     this.redis.disconnect();
   }
@@ -89,6 +95,7 @@ export class RateLimiter implements OnApplicationShutdown {
 export class Breakers {
   private readonly breakers = new Map<string, CircuitBreaker>();
 
+  /** The breaker for one tenant's API, created on first use (closed) and kept for the process. */
   for(tenantId: string, specId: string): CircuitBreaker {
     const key = `${tenantId}:${specId}`;
     let breaker = this.breakers.get(key);

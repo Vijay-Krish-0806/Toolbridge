@@ -1,3 +1,9 @@
+/**
+ * A tenant's APIs (Step 2.6): register a spec, add versions, and keep its tools in step. Each
+ * version is compiled with packages/spec-compiler (cached by content), diffed against the previous
+ * one, reconciled into tool settings (reconcile.ts: breaking changes put tools "in review"), and
+ * reindexed for tool search.
+ */
 import {
   ConflictException,
   Inject,
@@ -35,6 +41,7 @@ import { MongoCompiledStore } from './compiled-store.js';
 import { type ReconcileSummary, reconcileTools, type ToolState } from './reconcile.js';
 import { loadSpecInput, type SpecInput } from './spec-source.js';
 
+/** What callers see about a spec (the API shape, not the database shape). */
 export interface SpecView {
   id: string;
   name: string;
@@ -59,6 +66,7 @@ export interface VersionResult {
   index: IndexResult;
 }
 
+/** A tool in the tool list: its setting plus the description the model sees. */
 export interface ToolView extends ToolState {
   description: string;
 }
@@ -70,6 +78,7 @@ interface TenantStores {
   tools: TenantScoped<ToolSetting>;
 }
 
+/** Specs, versions and tool settings of every tenant, always reached through TenantScoped stores. */
 @Injectable()
 export class SpecsService {
   private readonly compiled: MongoCompiledStore;

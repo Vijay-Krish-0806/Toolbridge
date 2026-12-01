@@ -18,6 +18,7 @@ export interface IdempotencyRecord {
   expiresAt: Date;
 }
 
+/** The Mongoose schema for idempotency records: field types, required fields and enums, checked on every write. */
 export const idempotencySchema = new Schema<IdempotencyRecord>({
   _id: { type: String, required: true },
   userId: { type: String, required: true },

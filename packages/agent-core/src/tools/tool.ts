@@ -1,3 +1,8 @@
+/**
+ * The Tool contract: what every action the agent can take looks like, whether hand-written
+ * (memory_save, knowledge_search) or generated from an OpenAPI spec (openapi/generated-tools.ts).
+ * The executor (executor.ts) is the only code that calls `execute`.
+ */
 import type { z } from 'zod';
 
 import type { AuthProvider } from '../openapi/auth.js';
@@ -9,6 +14,7 @@ import type { AuthProvider } from '../openapi/auth.js';
  */
 export type SafetyClass = 'read' | 'write';
 
+/** Per-call extras the executor hands to `execute`, besides the validated arguments. */
 export interface ToolContext {
   /** Fires when the executor's timeout expires. Pass it to fetch so slow calls are really cancelled. */
   signal: AbortSignal;

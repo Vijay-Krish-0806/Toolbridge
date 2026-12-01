@@ -1,3 +1,6 @@
+/**
+ * Customer request and response shapes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -12,6 +15,7 @@ import {
 import { PageOf, PageQuery } from '../common/query.js';
 import { CUSTOMER_TIERS, type CustomerTier } from '../domain/customer.schema.js';
 
+/** Query string of GET /customers: optional filters plus page and limit (all checked by the ValidationPipe). */
 export class ListCustomersQuery extends PageQuery {
   @ApiPropertyOptional({
     description: 'Case-insensitive text to find in the name or email.',
@@ -34,6 +38,7 @@ export class ListCustomersQuery extends PageQuery {
   country?: string;
 }
 
+/** Response shape: a postal address. */
 class AddressDto {
   @ApiProperty({ example: '12 Oak St' })
   line1!: string;
@@ -48,6 +53,7 @@ class AddressDto {
   country!: string;
 }
 
+/** Response shape: one customer. Used only for Swagger docs (the service returns the stored document). */
 export class CustomerDto {
   @ApiProperty({ example: '6a0b6b000300000000000017' })
   _id!: string;
@@ -78,8 +84,10 @@ export class CustomerDto {
   createdAt!: string;
 }
 
+/** Response shape for Swagger: one page of customers ({ items, page, limit, total }). */
 export class CustomerPage extends PageOf(CustomerDto) {}
 
+/** A postal address in a request (all fields required when an address is sent). */
 export class AddressInputDto {
   @ApiProperty({ example: '12 Oak St' })
   @IsString()
@@ -105,6 +113,7 @@ export class AddressInputDto {
   country!: string;
 }
 
+/** PATCH /customers/:id body: only the fields to change. */
 export class UpdateCustomerDto {
   @ApiPropertyOptional({ example: '+1-555-0199' })
   @IsOptional()

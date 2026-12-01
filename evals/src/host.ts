@@ -26,6 +26,7 @@ import { readWorld, type World } from './world.js';
 const EVAL_DB = 'host_store_eval';
 /** The instant the seed data is frozen at (REFERENCE_NOW in the host's seed). */
 const SEED_NOW = '2026-11-01T00:00:00.000Z';
+/** The host app's folder; the eval host is started from its compiled dist/ there. */
 const HOST_DIR = resolve(root, 'apps/host-store-api');
 
 const envSchema = z.object({
@@ -34,6 +35,7 @@ const envSchema = z.object({
   EVAL_HOST_PORT: z.coerce.number().int().min(1).max(65_535).default(3190),
 });
 
+/** A private host store for evals: starts its own process on its own port and database, resets it to the seed when a case changed it, and stops it at the end. */
 export class EvalHost {
   /** Use `EvalHost.start`. */
   private constructor(

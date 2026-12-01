@@ -1,3 +1,6 @@
+/**
+ * Mongoose schema: the host store's audit events.
+ */
 import { Schema, type Types } from 'mongoose';
 import { ROLES, type Role } from './user.schema.js';
 
@@ -17,6 +20,7 @@ export interface AuditEvent {
   details: Record<string, unknown>;
 }
 
+/** The Mongoose schema for audit events: field types, required fields and enums, checked on every write. */
 export const auditEventSchema = new Schema<AuditEvent>(
   {
     at: { type: Date, required: true },

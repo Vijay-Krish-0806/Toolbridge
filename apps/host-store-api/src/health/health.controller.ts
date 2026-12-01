@@ -1,3 +1,6 @@
+/**
+ * HTTP: GET /health, public. Reports whether the process is up and its MongoDB connection is connected.
+ */
 import { Controller, Get } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
@@ -7,6 +10,7 @@ import mongoose, { type Connection } from 'mongoose';
 import { Clock } from '../common/clock.js';
 import { Endpoint } from '../common/endpoint.decorator.js';
 
+/** Health reply shape. */
 class HealthDto {
   @ApiProperty({ enum: ['ok', 'degraded'], example: 'ok' })
   status!: 'ok' | 'degraded';
@@ -21,6 +25,7 @@ class HealthDto {
   now!: string;
 }
 
+/** GET /health. */
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
@@ -36,6 +41,7 @@ export class HealthController {
     ok: HealthDto,
     public: true,
   })
+  /** `ok` when MongoDB is connected, otherwise `degraded`. */
   check(): HealthDto {
     const up = this.connection.readyState === mongoose.ConnectionStates.connected;
     return {

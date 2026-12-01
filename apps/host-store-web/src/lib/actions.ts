@@ -9,6 +9,7 @@ import { redirect } from 'next/navigation';
 import { currentStaff, HostError, hostFetch, hostLogin, SESSION_COOKIE } from './host';
 import { decide, ToolBridgeError } from './toolbridge';
 
+/** A form field as text ('' when missing or a file). */
 const formText = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === 'string' ? value : '';
@@ -34,6 +35,7 @@ export async function signIn(form: FormData): Promise<void> {
   redirect('/orders');
 }
 
+/** Deletes the session cookie and goes to the sign-in page. */
 export async function signOut(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
   redirect('/login');

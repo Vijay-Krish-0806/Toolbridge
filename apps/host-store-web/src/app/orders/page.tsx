@@ -1,3 +1,6 @@
+/**
+ * Route /orders: a paged list of orders with a status filter.
+ */
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 

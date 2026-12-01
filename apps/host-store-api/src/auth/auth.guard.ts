@@ -1,3 +1,6 @@
+/**
+ * Guard 1 of 2 (ADR 0004): AUTHENTICATION, "who are you?", by verifying the JWT.
+ */
 import {
   Injectable,
   UnauthorizedException,
@@ -19,6 +22,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
   ) {}
 
+  /** Public route -> through. Otherwise needs a valid "Bearer <jwt>", else 401. */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC_KEY, [
       context.getHandler(),

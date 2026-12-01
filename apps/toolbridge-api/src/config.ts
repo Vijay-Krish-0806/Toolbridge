@@ -1,3 +1,10 @@
+/**
+ * The platform's configuration: every environment variable the API and the worker read, checked
+ * once at startup with Zod. Secrets (admin key, master key, session key) are validated for
+ * strength here and never printed. The rest of the app receives the typed PlatformConfig through
+ * Nest (PLATFORM_CONFIG token) and never reads process.env itself.
+ * See .env.example for a filled-in list.
+ */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -46,6 +53,7 @@ const masterKey = z.string().transform((value, ctx) => {
   return key;
 });
 
+/** The platform's own variables. LLM_* and EMBEDDING_* are checked by their packages' loaders. */
 const envSchema = z.object({
   MONGO_URI: z
     .string()
@@ -168,6 +176,7 @@ const envSchema = z.object({
     }),
 });
 
+/** The checked env variables plus values derived from them at startup. */
 export type PlatformConfig = z.infer<typeof envSchema> & {
   /** The tool index's embedding model (EMBEDDING_* variables, validated by the retrieval package). */
   embedding: EmbeddingConfig;

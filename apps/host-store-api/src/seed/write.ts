@@ -1,3 +1,6 @@
+/**
+ * Writes a generated dataset to MongoDB.
+ */
 import type { Connection } from 'mongoose';
 import { registerModels } from '../domain/models.js';
 import type { Dataset } from './generate.js';

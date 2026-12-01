@@ -9,7 +9,9 @@ import { loadHostApiConfig, loadLLMConfig } from '../config.js';
 import { HostApiClient } from '../host-api/client.js';
 import { shapeOrderPage } from '../host-api/shaping.js';
 
+/** The context windows (num_ctx) the benchmark compares. */
 const CONTEXT_SIZES = [8_192, 16_384, 32_768];
+// Unit conversions for Ollama's numbers (durations come in nanoseconds, sizes in bytes).
 const NS_PER_SECOND = 1e9;
 const BYTES_PER_GB = 1024 ** 3;
 

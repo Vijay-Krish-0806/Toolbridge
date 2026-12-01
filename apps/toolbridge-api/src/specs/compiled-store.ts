@@ -10,6 +10,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import type { CompileCache, CompiledSpec } from '@toolbridge/spec-compiler';
 import { type Connection, mongo } from 'mongoose';
 
+/** One compiled spec in MongoDB, gzipped (a compiled spec is large, repetitive JSON). */
 interface StoredEntry {
   _id: string;
   /** Stored as BSON Binary; the driver returns it as mongo.Binary, not a Node Buffer. */
@@ -21,6 +22,10 @@ interface StoredEntry {
 /** MongoDB's hard limit for one document, minus some room for the other fields. */
 const MAX_STORED_BYTES = 15 * 1024 * 1024;
 
+/**
+ * The platform's adapter of spec-compiler's CompileCache port (MemoryCache and FileCache are the
+ * others). Shared by all tenants: the key is a content hash, so equal specs share one entry.
+ */
 export class MongoCompiledStore implements CompileCache {
   /** Uses the `compiled_specs` collection of the given connection. */
   constructor(private readonly connection: Connection) {}

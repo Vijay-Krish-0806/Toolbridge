@@ -46,6 +46,7 @@ export function citationWarning(
   return undefined;
 }
 
+/** The citation ids of one answer, sorted into "really retrieved" and "not". */
 export interface CitationCheck {
   /** Ids cited in the answer, in order of first appearance. */
   cited: string[];

@@ -5,8 +5,13 @@
  */
 import type { JsonSchema } from '../model.js';
 
+// Limits that keep a tool's schema small. Each one trades a little detail for fewer tokens and a
+// schema a small local model can still follow.
+/** Objects/arrays nested deeper than this become a plain `{ type: 'object' }` placeholder. */
 export const MAX_SCHEMA_DEPTH = 4;
+/** Longer enums are turned into a description listing the first values (see loosenLongEnum). */
 export const MAX_ENUM_VALUES = 25;
+/** Property descriptions are cut to this many characters. */
 export const MAX_PROPERTY_DESCRIPTION = 300;
 
 /** Keys that describe what input is valid. Everything else (example, xml, title, x-*, ...) is noise for the model. */

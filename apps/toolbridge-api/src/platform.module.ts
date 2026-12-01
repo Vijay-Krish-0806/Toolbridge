@@ -1,3 +1,10 @@
+/**
+ * The domain layer shared by the API process and the worker process (see app.module.ts for the
+ * module layout). This is where the platform's building blocks are created: MongoDB models, the
+ * tool and knowledge indexes, LangGraph's checkpointer and store, and the services that use them.
+ * Classes from other packages (ToolIndex, MongoSaver, ...) are not Nest providers by themselves,
+ * so they are created with `useFactory` and registered under a token.
+ */
 import {
   Global,
   Inject,
@@ -40,6 +47,7 @@ export class LangGraphSetup implements OnModuleInit {
     @Inject(MEMORY_STORE) private readonly store: MongoStore,
   ) {}
 
+  /** Runs once when the module starts, before the app serves anything. */
   async onModuleInit(): Promise<void> {
     await this.saver.setup();
     await this.store.setup();
@@ -55,6 +63,7 @@ export class LangGraphSetup implements OnModuleInit {
 @Global()
 @Module({})
 export class PlatformModule {
+  /** The module definition for this config. `autoIndex: false`: indexes are made in Lifecycle. */
   static register(config: PlatformConfig): DynamicModule {
     const shared = [
       SpecsService,

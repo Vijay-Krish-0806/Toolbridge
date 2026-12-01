@@ -1,3 +1,10 @@
+/**
+ * The AUDIT LOG (Step 4.10, ADR 0032): an append-only record of every tool call, with who asked,
+ * who approved, which credential and policy version, and how it ended. It implements agent-core's
+ * ToolAuditor port. `started` is the WRITE-AHEAD half: a write runs only after its row is saved,
+ * and a second `started` for the same call is refused, which is how a retried leg never repeats a
+ * write. Only inserts and reads: rows are never updated or deleted.
+ */
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
@@ -165,6 +172,7 @@ export class AuditLog {
     await this.scoped(tenantId).insertOne(entry);
   }
 
+  /** This tenant's audit rows, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private scoped(tenantId: Types.ObjectId): TenantScoped<AuditEntry> {
     return new TenantScoped(mongooseCollection(this.model), tenantId);
   }

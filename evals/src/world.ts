@@ -8,6 +8,7 @@ import type { Db } from 'mongodb';
 
 import type { ExpectedChange } from './dataset.js';
 
+/** One MongoDB document as plain data. */
 type Doc = Record<string, unknown>;
 
 /** Every document, by collection and then by id. */

@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for refunds. Roles and docs are in each @Endpoint.
+ */
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
@@ -19,8 +22,10 @@ import {
 } from './refunds.dto.js';
 import { RefundsService } from './refunds.service.js';
 
+/** Who may read and request refunds (only the owner approves or rejects). */
 const REFUND_ROLES: Role[] = ['owner', 'support'];
 
+/** Routes under /refunds. */
 @ApiTags('refunds')
 @Controller('refunds')
 export class RefundsController {

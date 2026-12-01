@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 const RiskLevel = z.enum(['low', 'medium', 'high']);
 
+/** Corrections for one operation. Every field is optional: only what is set replaces the default. */
 const OperationOverride = z.strictObject({
   hidden: z.boolean().optional(),
   name: z.string().optional(),
@@ -20,6 +21,10 @@ const OperationOverride = z.strictObject({
   result: z.strictObject({ fields: z.array(z.string()).min(1) }).optional(),
 });
 
+/**
+ * Several operations served by ONE tool, for example "get order by id" and "get order by number"
+ * become `orders_get`. Fewer, clearer tools help a small model pick the right one.
+ */
 const MergeRule = z.strictObject({
   name: z.string(),
   description: z.string(),
@@ -28,12 +33,15 @@ const MergeRule = z.strictObject({
   risk: RiskLevel.optional(),
 });
 
+/** The whole overrides file (see specs/host-store.overrides.json for a real one). */
 export const OverridesSchema = z.strictObject({
   /** Keyed by operation id (the IR's `Operation.id`). */
   operations: z.record(z.string(), OperationOverride).default({}),
   merge: z.array(MergeRule).default([]),
 });
 
+// Types derived from the schemas. `z.output` is the type AFTER parsing, so defaults are filled in
+// (`operations` and `merge` are never undefined here).
 export type Overrides = z.output<typeof OverridesSchema>;
 export type OperationOverride = z.output<typeof OperationOverride>;
 export type MergeRule = z.output<typeof MergeRule>;

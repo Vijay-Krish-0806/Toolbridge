@@ -1,3 +1,6 @@
+/**
+ * HTTP: POST /sessions (mint a token for a host user, tenant API key) and DELETE (log out).
+ */
 import { Body, Controller, Delete, HttpCode, Post } from '@nestjs/common';
 
 import {

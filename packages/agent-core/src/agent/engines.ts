@@ -6,13 +6,19 @@ import { runAgentGraph } from './graph/run-graph.js';
 import { runAgent } from './loop.js';
 import type { AgentRunInput, AgentRunResult } from './run-types.js';
 
+/** The shape both engines share: a run's input in, its result out. */
 export type AgentEngine = (input: AgentRunInput) => Promise<AgentRunResult>;
 
+/**
+ * Engines by name. `satisfies` checks each value is an AgentEngine but keeps the exact keys, so
+ * `keyof typeof ENGINES` below is `'loop' | 'graph'` and not just `string`.
+ */
 export const ENGINES = { loop: runAgent, graph: runAgentGraph } satisfies Record<
   string,
   AgentEngine
 >;
 
+/** `'loop' | 'graph'`. */
 export type EngineName = keyof typeof ENGINES;
 
 /**

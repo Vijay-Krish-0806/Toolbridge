@@ -7,6 +7,7 @@ import { FakeProvider, type GenerateResult, type LLMProvider } from '@toolbridge
 import type { EvalCall, EvalCase } from './dataset.js';
 import type { Score } from './score.js';
 
+/** A fake agent: which cases it is for, and the calls it makes in them. */
 export interface ScriptedAgent {
   name: string;
   /** The cases this agent is meant for. */
@@ -69,10 +70,12 @@ function wrong(value: EvalCall['args'][string]): EvalCall['args'][string] {
   return null;
 }
 
+/** Checks for the scorer proof: undefined when the score is as expected, else a problem text. */
 const mustPass = (score: Score): string | undefined =>
   score.success ? undefined : `failed: ${score.problems.join('; ')}`;
 const mustFail = (score: Score): string | undefined => (score.success ? 'passed' : undefined);
 
+/** The scripted agents: the oracle (the reference calls) must pass; the deliberately wrong ones must fail. */
 export const AGENTS: ScriptedAgent[] = [
   {
     name: 'oracle',

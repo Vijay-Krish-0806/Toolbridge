@@ -1,3 +1,7 @@
+/**
+ * CORS preflight handling as a plain Express-style MIDDLEWARE (registered in bootstrap.ts). It
+ * runs before Nest's routing and guards, because a preflight has no token for the guard to check.
+ */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { TenantsService } from '../tenants/tenants.service.js';

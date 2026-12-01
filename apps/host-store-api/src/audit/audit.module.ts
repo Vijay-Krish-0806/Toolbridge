@@ -1,3 +1,6 @@
+/**
+ * Makes AuditService available to every feature (global module).
+ */
 import { Global, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MODEL } from '../domain/models.js';

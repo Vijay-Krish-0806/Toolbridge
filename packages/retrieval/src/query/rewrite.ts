@@ -11,6 +11,7 @@ import type { OllamaJson } from './ollama-json.js';
 /** What is being searched: the wording that helps differs. */
 export type RewriteTarget = 'tools' | 'policies';
 
+/** The system prompt per target: API words for tools, policy words for passages. */
 const PROMPTS: Record<RewriteTarget, string> = {
   tools:
     'You turn a store staff request into a search query for a catalogue of API operations. ' +

@@ -1,3 +1,7 @@
+/**
+ * The heart of the worker: runs one leg of an agent run with agent-core's LangGraph engine and
+ * records the outcome (run record, events, usage, approval card).
+ */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
@@ -266,10 +270,12 @@ export class RunExecutor {
     }
   }
 
+  /** This tenant's runs, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private runs(tenantId: Types.ObjectId): TenantScoped<Run> {
     return new TenantScoped(mongooseCollection(this.runModel), tenantId);
   }
 
+  /** This tenant's approval cards, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private approvals(tenantId: Types.ObjectId): TenantScoped<Approval> {
     return new TenantScoped(mongooseCollection(this.approvalModel), tenantId);
   }

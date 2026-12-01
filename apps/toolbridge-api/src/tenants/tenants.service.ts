@@ -1,3 +1,7 @@
+/**
+ * Tenants and their API keys (ADR 0019), plus per-tenant settings: allowed browser origins (CORS,
+ * ADR 0037), credential mode (service or delegated, ADR 0038) and the monthly token budget.
+ */
 import {
   BadRequestException,
   ConflictException,

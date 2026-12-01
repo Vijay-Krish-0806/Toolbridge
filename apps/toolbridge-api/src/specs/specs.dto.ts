@@ -1,3 +1,6 @@
+/**
+ * Validated request bodies for the spec routes.
+ */
 import { IsBoolean, IsObject, IsOptional, IsString, IsUrl, Length } from 'class-validator';
 
 /** A new spec version: by URL or by uploaded JSON (exactly one), plus optional overrides. */
@@ -18,6 +21,7 @@ export class SpecVersionDto {
   overrides?: Record<string, unknown>;
 }
 
+/** POST /specs: the first version plus a name. Inherits the version fields (DTO inheritance). */
 export class RegisterSpecDto extends SpecVersionDto {
   /** Unique per tenant. */
   @IsString()
@@ -25,6 +29,7 @@ export class RegisterSpecDto extends SpecVersionDto {
   name!: string;
 }
 
+/** PATCH /specs/:specId/tools/:toolName: switch one tool on or off. */
 export class SetToolDto {
   @IsBoolean()
   enabled!: boolean;

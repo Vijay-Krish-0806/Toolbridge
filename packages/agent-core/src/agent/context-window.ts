@@ -29,9 +29,11 @@ const SAFETY = 1.1;
 
 /** Runs of letters and digits that contain a digit: ids, dates, amounts, order numbers. */
 const ID_LIKE = /[A-Za-z]*\d[A-Za-z\d]*/g;
+/** ASCII punctuation (four ranges of the ASCII table); tokenizers often give each mark its own token. */
 const PUNCTUATION = /[!-/:-@[-`{-~]/g;
 /** Characters outside the basic plane (emoji and rare scripts); each is 2 units of `length`. */
 const ASTRAL = /[\u{10000}-\u{10FFFF}]/gu;
+/** Any character that is not printable ASCII or whitespace (accents, other scripts, symbols). */
 const NON_ASCII = /[^ -~\s]/g;
 
 /** How many characters of `text` match. */

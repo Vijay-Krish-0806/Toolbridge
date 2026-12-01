@@ -12,6 +12,7 @@ export interface SseBlock {
   data: string;
 }
 
+/** Turns a stream of text chunks into complete SSE blocks. Stateful: it keeps the unfinished tail between calls. */
 export class SseParser {
   private buffer = '';
 

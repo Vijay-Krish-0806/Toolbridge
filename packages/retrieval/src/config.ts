@@ -1,5 +1,13 @@
+/**
+ * Embedding settings, read from environment variables and checked once at startup ("fail fast":
+ * a bad value stops the process now instead of causing odd search results later).
+ *
+ * An EMBEDDING is a list of numbers (a vector) that stands for the meaning of a text. Texts with
+ * similar meaning get vectors that point in similar directions, which is what vector search uses.
+ */
 import { z } from 'zod';
 
+/** The env variables this package reads, with safe local defaults (a local Ollama). */
 const envSchema = z.object({
   /** Ollama's root URL (the native API, not /v1). */
   EMBEDDING_BASE_URL: z.url().default('http://127.0.0.1:11434'),
@@ -12,6 +20,7 @@ const envSchema = z.object({
     .default('Given a user request, retrieve the API tools that can fulfil it'),
 });
 
+/** The checked settings, with friendly names instead of env variable names. */
 export interface EmbeddingConfig {
   baseUrl: string;
   model: string;

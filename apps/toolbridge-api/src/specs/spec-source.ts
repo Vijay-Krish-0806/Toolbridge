@@ -9,11 +9,13 @@ import { type SafeHttpClient, ToolExecutionError } from '@toolbridge/agent-core'
 
 import type { SpecSourceKind } from '../domain/models.js';
 
+/** Where a new spec version comes from: a URL to fetch, or an uploaded document (exactly one). */
 export interface SpecInput {
   url?: string;
   document?: Record<string, unknown>;
 }
 
+/** The spec document ready to compile, and how it arrived. */
 export interface LoadedSpec {
   document: Record<string, unknown>;
   source: { kind: SpecSourceKind; url: string | null };

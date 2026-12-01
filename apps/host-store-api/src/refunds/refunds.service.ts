@@ -1,3 +1,6 @@
+/**
+ * Refund reads: list with filters and get by id.
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type QueryFilter } from 'mongoose';
@@ -6,10 +9,12 @@ import { MODEL } from '../domain/models.js';
 import type { Refund } from '../domain/refund.schema.js';
 import type { ListRefundsQuery } from './refunds.dto.js';
 
+/** Refund reads. */
 @Injectable()
 export class RefundsService {
   constructor(@InjectModel(MODEL.Refund.name) private readonly refunds: Model<Refund>) {}
 
+  /** A page of refunds, filtered by the query. */
   list(query: ListRefundsQuery): Promise<Page<Refund>> {
     const filter: QueryFilter<Refund> = {};
     if (query.status) filter.status = query.status;
@@ -21,6 +26,7 @@ export class RefundsService {
     return paginate(this.refunds, filter, { requestedAt: -1 }, query);
   }
 
+  /** One refund, or 404. */
   async getById(id: Types.ObjectId): Promise<Refund> {
     const refund = await this.refunds.findById(id).lean().exec();
     if (!refund) throw new NotFoundException(`No refund with id ${id.toHexString()}.`);

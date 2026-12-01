@@ -1,3 +1,6 @@
+/**
+ * Monthly token budgets per tenant: may a run start, and with what token cap.
+ */
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { MIN_CALL_OUTPUT_TOKENS } from '@toolbridge/agent-core';
 import type { Types } from 'mongoose';

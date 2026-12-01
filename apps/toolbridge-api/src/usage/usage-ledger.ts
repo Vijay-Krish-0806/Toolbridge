@@ -1,3 +1,6 @@
+/**
+ * The usage ledger: what each model call cost, and reports summed by run, day and month.
+ */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type AgentEvent, costMicroUsd } from '@toolbridge/agent-core';
@@ -162,6 +165,7 @@ export class UsageLedger {
     }
   }
 
+  /** This tenant's usage rows, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private records(tenantId: Types.ObjectId): TenantScoped<UsageRecord> {
     return new TenantScoped(mongooseCollection(this.model), tenantId);
   }

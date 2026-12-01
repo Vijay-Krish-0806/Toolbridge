@@ -22,6 +22,10 @@ export interface CallToCheck {
   local?: boolean;
 }
 
+/**
+ * The port itself. CallToCheck above repeats packages/policy's type on purpose: TypeScript
+ * checks types by SHAPE (structural typing), so the policy's object fits without an import.
+ */
 export interface ApprovalPolicy {
   /**
    * Decides a turn: the strictest level, and each call's own level and reason, in call order.
@@ -67,4 +71,5 @@ export const approvalDecisionSchema = z.strictObject({
   reason: z.string().max(1000).optional(),
 });
 
+/** The type of a checked decision. */
 export type ApprovalDecision = z.infer<typeof approvalDecisionSchema>;

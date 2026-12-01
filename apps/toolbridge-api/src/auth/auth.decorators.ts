@@ -1,3 +1,10 @@
+/**
+ * Route DECORATORS for authentication. Two kinds:
+ * - metadata decorators (`@Public()`, `@AdminOnly()`, `@SessionOnly()`) attach a flag to a route
+ *   with SetMetadata; PlatformAuthGuard reads the flag with Nest's Reflector and picks the rule;
+ * - parameter decorators (`@CurrentCaller()`, `@CurrentSession()`) hand a controller method the
+ *   identity the guard attached to the request, so controllers never parse headers themselves.
+ */
 import { createParamDecorator, SetMetadata, type ExecutionContext } from '@nestjs/common';
 import type { Types } from 'mongoose';
 
@@ -18,6 +25,7 @@ export interface AuthedRequest {
   session?: SessionCaller;
 }
 
+// The metadata keys the decorators below set and the guard reads.
 export const IS_PUBLIC_KEY = 'isPublic';
 export const IS_ADMIN_KEY = 'isAdmin';
 export const IS_SESSION_ONLY = 'isSessionOnly';

@@ -1,3 +1,6 @@
+/**
+ * HTTP: GET /forms/order, the order form for the calling user.
+ */
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../auth/auth.decorators.js';
@@ -5,6 +8,7 @@ import { Endpoint } from '../common/endpoint.decorator.js';
 import { FormDto } from './forms.dto.js';
 import { FormsService } from './forms.service.js';
 
+/** Routes under /forms. */
 @ApiTags('forms')
 @Controller('forms')
 export class FormsController {

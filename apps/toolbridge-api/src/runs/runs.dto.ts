@@ -1,3 +1,6 @@
+/**
+ * Validated request bodies and queries for the run and approval routes.
+ */
 import { IsIn, IsOptional, IsString, IsUUID, Length, MaxLength } from 'class-validator';
 
 import type { ApprovalStatus } from '../domain/models.js';
@@ -30,6 +33,7 @@ export class DecideApprovalDto {
   reason?: string;
 }
 
+/** GET /approvals?status=pending: an optional status filter. */
 export class ListApprovalsQuery {
   @IsOptional()
   @IsIn(['pending', 'approved', 'rejected', 'cancelled'])

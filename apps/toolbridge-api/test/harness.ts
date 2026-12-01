@@ -1,3 +1,10 @@
+/**
+ * Shared setup for the platform's end-to-end tests: boots the real API (and, where needed, a
+ * worker with a scripted model) against the Docker MongoDB and Redis, with fixed test-only keys,
+ * and offers helpers to create tenants, upload the host spec and policy, and mint sessions.
+ * The required security tests (tenant isolation, encryption, RBAC, idempotency, approvals, SSRF,
+ * dev login) all build on it.
+ */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 

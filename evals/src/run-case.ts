@@ -52,6 +52,7 @@ export interface CaseRun {
   seconds: number;
 }
 
+/** The bounds every eval run gets (token and step limits, and a wall-clock timeout). */
 export interface RunSettings {
   limits: Partial<AgentLimits>;
   timeoutMs: number;

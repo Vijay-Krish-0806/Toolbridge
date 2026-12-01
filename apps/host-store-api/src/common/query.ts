@@ -1,8 +1,13 @@
+/**
+ * Shared list helpers: page-number pagination (ADR 0004), date ranges, safe text search, and the
+ * Swagger "page of X" classes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsInt, IsISO8601, IsOptional, Max, Min } from 'class-validator';
 import type { Model, QueryFilter, SortOrder } from 'mongoose';
 
+/** Largest `limit` a list accepts. */
 export const MAX_PAGE_SIZE = 100;
 
 /** Page-number pagination: ?page=1&limit=20. Simple for agents and people; fine at this data size. */
@@ -53,6 +58,7 @@ export class DateRangePageQuery extends PageQuery {
   to?: string;
 }
 
+/** What every list endpoint returns. */
 export interface Page<T> {
   items: T[];
   page: number;
@@ -60,6 +66,7 @@ export interface Page<T> {
   total: number;
 }
 
+/** Runs one page of a query and the total count in parallel. Before -> after: (orders, {status: "paid"}, {placedAt: -1}, {page: 2, limit: 20}) -> { items: 20 orders, page: 2, limit: 20, total: 137 }. */
 export async function paginate<T>(
   model: Model<T>,
   filter: QueryFilter<T>,
@@ -104,6 +111,7 @@ export const ToBoolean = () =>
  * per item type, so each feature declares e.g. `class ProductPage extends PageOf(ProductDto) {}`.
  */
 export function PageOf<T>(item: new () => T) {
+  /** The generated page class; each call of PageOf makes a new one for its item type. */
   class PageDto {
     @ApiProperty({ type: [item] })
     items!: T[];

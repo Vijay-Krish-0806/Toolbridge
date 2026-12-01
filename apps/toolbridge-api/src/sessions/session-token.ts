@@ -11,9 +11,14 @@
  */
 import { errors, jwtVerify, SignJWT } from 'jose';
 
+/** The `iss` claim: who made the token. Checked on verify, with the audience below. */
 export const SESSION_ISSUER = 'toolbridge';
 /** The only service that accepts these tokens: the run API. */
 export const SESSION_AUDIENCE = 'toolbridge-run-api';
+/**
+ * HMAC-SHA256: one secret both signs and verifies (fine, since only the platform does both). Pinned
+ * on verify, so a token claiming another algorithm (the classic `alg: none` trick) is refused.
+ */
 const ALGORITHM = 'HS256';
 
 /** Who a verified token says the caller is. */

@@ -9,6 +9,7 @@ import type { Collection, Db } from 'mongodb';
 
 import type { EmbeddingProvider } from './embedding/provider.js';
 
+/** One cached vector. `_id` IS the content key, so a lookup is a primary-key read. */
 interface CachedEmbedding {
   _id: string;
   model: string;
@@ -44,6 +45,7 @@ export async function vectorsFor(
   return { vectorOf: cached, embedded: missing.length };
 }
 
+/** Reads and writes cached vectors in the `embeddings` collection, many at a time. */
 export class EmbeddingCache {
   private readonly collection: Collection<CachedEmbedding>;
 

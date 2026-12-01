@@ -15,6 +15,10 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 import type { KeyProvider, WrappedKey } from './key-provider.js';
 
+/**
+ * One encrypted secret as stored in MongoDB (all binary parts base64). GCM's `tag` is the
+ * authentication tag: decryption fails if the ciphertext, IV or AAD was changed by even one bit.
+ */
 export interface EncryptedSecret {
   algorithm: 'AES-256-GCM';
   /** The data key, wrapped by the master key (includes the master key version). */

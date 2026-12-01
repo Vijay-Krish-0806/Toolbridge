@@ -12,8 +12,10 @@ import { z } from 'zod';
 import { ToolExecutionError } from './errors.js';
 import { defineTool, type Tool } from './tool.js';
 
+/** The tool's name, shared so the graph and the approval rules can recognise it. */
 export const MEMORY_SAVE_TOOL = 'memory_save';
 
+/** What the tool needs for one run: the source text, a size limit, and where to save. */
 export interface MemorySaveOptions {
   /** The user's message this run is about: the only source a memory may come from. */
   userMessage: string;

@@ -1,3 +1,26 @@
+/**
+ * @toolbridge/agent-core: the agent itself, with no web server and no database driver.
+ *
+ * Folders, from the bottom up:
+ *   llm/       the LLMProvider PORT and its adapters (any OpenAI-compatible server, a fake for
+ *              tests), plus token pricing. Core code never imports a vendor SDK (ADR 0007).
+ *   tools/     Tool, ToolRegistry and ToolExecutor: validate arguments, check access, retry,
+ *              time out, circuit-break, audit and cache every tool call (ADR 0008, 0040, 0041).
+ *   openapi/   turns compiled spec tools into callable Tools: build the HTTP request, add auth,
+ *              block SSRF, shape the result (ADR 0015, 0016).
+ *   host-api/  the hand-written host-store tools from Phase 1 (kept as a reference/baseline).
+ *   agent/     the agent: a ReAct loop. `loop.ts` is the framework-free baseline (ADR 0009);
+ *              `graph/` is the LangGraph engine used in production (ADR 0025), which adds
+ *              approvals (pause/resume), budgets, conversation memory and citations.
+ *   logging/   structured run logs.
+ *   scripts/   CLIs for checks and experiments (not exported).
+ *
+ * PORTS this package defines and the apps fill in: LLMProvider, ToolSelector, ToolAuthorizer,
+ * ApprovalPolicy, ToolAuditor, ToolResultCache, KnowledgeSearcher, AuthProvider. That is why
+ * agent-core has no MongoDB code: the apps pass in objects that implement these interfaces.
+ * (package.json does list policy and retrieval: only the CLIs in scripts/ import them, because a
+ * CLI wires up a whole local agent, the same job the apps do. Nothing exported here uses them.)
+ */
 export type * from './llm/types.js';
 export type { LLMProvider } from './llm/provider.js';
 export { OpenAICompatibleProvider, type OpenAICompatibleOptions } from './llm/openai-compatible.js';

@@ -11,6 +11,7 @@ import type { SpecDiff, ToolDefinition } from '@toolbridge/spec-compiler';
 
 import type { ToolStatus } from '../domain/models.js';
 
+/** A tool's stored setting, as the reconcile step reads and writes it. */
 export interface ToolState {
   name: string;
   enabled: boolean;
@@ -19,6 +20,7 @@ export interface ToolState {
   risk: ToolDefinition['risk'];
 }
 
+/** What changed in the tool settings after a new version, returned to the uploader. */
 export interface ReconcileSummary {
   newTools: number;
   /** New write tools, left disabled. */

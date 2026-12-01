@@ -16,11 +16,13 @@ export interface KnowledgePassage {
   text: string;
 }
 
+/** The search port: anything that turns a question into ranked passages. */
 export interface KnowledgeSearcher {
   /** The passages that best answer the query, best first. */
   search(query: string): Promise<KnowledgePassage[]>;
 }
 
+/** The tool's name, shared so other code (citations, the menu) can recognise its calls. */
 export const KNOWLEDGE_TOOL_NAME = 'knowledge_search';
 
 /**

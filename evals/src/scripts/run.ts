@@ -28,11 +28,13 @@ import { type CaseRun, runCase } from '../run-case.js';
 import { scoreRun } from '../score.js';
 import { loadStoreTools, type StoreTools } from '../store-tools.js';
 
+/** Saved runs, one JSON line each, so an interrupted eval resumes and runs can be scored again. */
 const ROWS = resolve(root, 'evals/logs/runs.jsonl');
 /** The platform's defaults (RUN_MAX_TOKENS, RUN_LEG_TIMEOUT_MS), so the agent is bounded alike. */
 const MAX_RUN_TOKENS = 60_000;
 const RUN_TIMEOUT_MS = 600_000;
 
+/** One saved run. `fingerprint` ties it to the exact case and settings, so a changed case is run again. */
 interface Row {
   fingerprint: string;
   id: string;
@@ -51,6 +53,7 @@ const { values: options } = parseArgs({
   },
 });
 
+/** SHA-256 of a text, as hex. */
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 /**

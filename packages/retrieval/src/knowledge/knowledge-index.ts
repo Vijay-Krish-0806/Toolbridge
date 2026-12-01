@@ -26,6 +26,10 @@ export interface KnowledgeScope {
   source: string;
 }
 
+/**
+ * One chunk in the `knowledge_chunks` collection, with its vector. `textHash` lets a reindex skip
+ * chunks whose text did not change (incremental reindex).
+ */
 interface StoredChunk {
   tenantId: string;
   source: string;
@@ -39,6 +43,7 @@ interface StoredChunk {
   updatedAt: Date;
 }
 
+/** One passage found by a search, ready to show to the model with its citation id. */
 export interface KnowledgeMatch {
   /** The citation id, for example `refund-policy#damaged-items`. */
   id: string;
@@ -57,6 +62,8 @@ export interface KnowledgeMatch {
 export const KNOWLEDGE_QUERY_INSTRUCTION =
   'Given a question from store staff, retrieve the policy passages that answer it';
 
+// The two Atlas Search indexes on the collection. `filterPaths` are fields the search can filter
+// on INSIDE the index, which is how one tenant never sees another tenant's chunks.
 const VECTOR_INDEX: VectorIndexSpec = {
   name: 'knowledge_chunks_vector',
   filterPaths: ['tenantId', 'source'],
@@ -72,6 +79,10 @@ const FUSION_DEPTH = 20;
 /** The stored fields a search returns, renamed to the KnowledgeMatch shape. */
 const MATCH_FIELDS = { _id: 0, id: '$chunkId', docId: 1, title: 1, headingPath: 1, text: 1 };
 
+/**
+ * The knowledge base for RAG (Retrieval-Augmented Generation): stores policy chunks with vectors
+ * and finds the passages that answer a question. Every method is scoped to one tenant and source.
+ */
 export class KnowledgeIndex {
   private readonly chunks: Collection<StoredChunk>;
   private readonly cache: EmbeddingCache;

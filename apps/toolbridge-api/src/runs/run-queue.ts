@@ -1,3 +1,8 @@
+/**
+ * The run QUEUE on Redis with BullMQ (Step 4.4a, ADR 0034). The API process adds jobs; worker
+ * processes take them. A queue decouples "accept the request" from "do the slow work", so the
+ * API answers at once and a crashed worker's job is picked up by another one.
+ */
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import type { ApprovalDecision } from '@toolbridge/agent-core';
 import { Queue } from 'bullmq';
@@ -83,6 +88,7 @@ export class RunQueue implements OnApplicationShutdown {
     await this.publisher.publish(channel(this.config, 'run-cancel'), runId);
   }
 
+  /** Closes the queue and the pub/sub connection when the process stops (Nest shutdown hook). */
   async onApplicationShutdown(): Promise<void> {
     await this.queue.close();
     this.publisher.disconnect();

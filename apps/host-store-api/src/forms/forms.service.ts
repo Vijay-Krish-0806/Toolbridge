@@ -1,3 +1,6 @@
+/**
+ * Builds forms whose options depend on live data and on who is asking.
+ */
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -20,6 +23,7 @@ export class FormsService {
     private readonly clock: Clock,
   ) {}
 
+  /** The order form for this user: coupon options usable now, and the manual discount only for the owner. */
   async orderForm(user: AuthUser): Promise<FormDto> {
     const now = this.clock.now();
     const usable = await this.coupons

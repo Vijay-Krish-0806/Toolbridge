@@ -15,6 +15,7 @@ export interface WrappedKey {
   tag: string;
 }
 
+/** The master-key port: wrap and unwrap data keys without exposing the master key. */
 export interface KeyProvider {
   /** The version new wraps use. */
   readonly currentVersion: string;

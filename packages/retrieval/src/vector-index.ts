@@ -8,6 +8,7 @@ import type { Collection, Document } from 'mongodb';
 
 import type { EmbeddingProvider } from './embedding/provider.js';
 
+/** Describes one Atlas Vector Search index to create. */
 export interface VectorIndexSpec {
   /** The search index name, for example `tool_vectors_vector`. */
   name: string;
@@ -218,4 +219,5 @@ function checkDimensions(
   }
 }
 
+/** Waits `ms` milliseconds (used while polling for an index to become queryable). */
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));

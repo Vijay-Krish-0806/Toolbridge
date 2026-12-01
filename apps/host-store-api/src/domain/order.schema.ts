@@ -1,7 +1,13 @@
+/**
+ * Mongoose schema: orders, their line items and cancellation.
+ * Status flow: pending -> paid -> shipped -> delivered, or pending/paid -> cancelled.
+ */
 import { Schema, type Types } from 'mongoose';
 import { WAREHOUSES, type Warehouse } from './inventory.schema.js';
 
+/** The allowed values (order lifecycle states). One runtime array feeds the schema's `enum`, the DTO validators and Swagger. */
 export const ORDER_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled'] as const;
+/** The same values as a TypeScript union, derived from the array so the two cannot drift. */
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 /**
@@ -16,6 +22,7 @@ export interface OrderItem {
   quantity: number;
 }
 
+/** Why and when an order was cancelled. */
 export interface Cancellation {
   /** Staff user who cancelled. null for seeded history. */
   by: Types.ObjectId | null;
@@ -23,6 +30,7 @@ export interface Cancellation {
   at: Date;
 }
 
+/** One order. Money is always integer cents. */
 export interface Order {
   _id: Types.ObjectId;
   number: string;
@@ -66,6 +74,7 @@ const cancellationSchema = new Schema<Cancellation>(
   { _id: false },
 );
 
+/** The Mongoose schema for orders: field types, required fields and enums, checked on every write. */
 export const orderSchema = new Schema<Order>(
   {
     number: { type: String, required: true, unique: true },

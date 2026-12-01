@@ -13,6 +13,7 @@ import type { Exposure } from './exposure.js';
 import type { ConversationHistory, SummaryUpdate } from './conversation.js';
 import type { ToolSelection, ToolSelector } from './tool-selector.js';
 
+/** The brakes on a run, so a confused model cannot loop or spend forever. */
 export interface AgentLimits {
   /** Model calls allowed in one run. The guard against a model that never stops calling tools. */
   maxIterations: number;
@@ -32,6 +33,7 @@ export interface AgentLimits {
   maxHistoryTokens?: number;
 }
 
+/** Used for any limit the caller does not set. The token limits stay off unless set. */
 export const DEFAULT_LIMITS: AgentLimits = { maxIterations: 8, maxConsecutiveToolErrors: 3 };
 
 /**
@@ -60,6 +62,7 @@ export const STOP_REASONS = [
   'empty_answer',
 ] as const satisfies readonly StopReason[];
 
+/** Running totals for one run: what it cost, for budgets, the usage ledger and logs. */
 export interface AgentUsage {
   inputTokens: number;
   outputTokens: number;
@@ -85,9 +88,17 @@ export type AgentEvent =
 /** A function that receives progress events. */
 export type EmitEvent = (event: AgentEvent) => void;
 
+/**
+ * Everything one run needs. The engine owns nothing: the model, the tools and every policy are
+ * passed in (DEPENDENCY INJECTION), which is how the same engine serves the CLI, the evals and the
+ * platform worker with different wiring.
+ */
 export interface AgentRunInput {
+  /** The model to talk to. */
   llm: LLMProvider;
+  /** The tools this run may use. */
   registry: ToolRegistry;
+  /** The gate every tool call goes through (usually built over the same registry). */
   executor: ToolExecutor;
   /** The conversation so far, ending with the new user message. It is not modified. */
   messages: ChatMessage[];
@@ -96,7 +107,9 @@ export interface AgentRunInput {
    * summarized. Only the LangGraph engine supports it. Without it, `messages` is everything.
    */
   history?: ConversationHistory;
+  /** Overrides for DEFAULT_LIMITS. */
   limits?: Partial<AgentLimits>;
+  /** Receives progress events (streamed text, tool starts and ends). */
   onEvent?: EmitEvent;
   /**
    * Step 3.2: offer only the tools this selector picks for the latest user message, instead of
@@ -117,9 +130,11 @@ export interface AgentRunInput {
   approvals?: ApprovalPolicy;
 }
 
+/** What a finished run returns. */
 export interface AgentRunResult {
   /** The full conversation after this run, including tool calls and results. */
   messages: ChatMessage[];
+  /** The final text answer ('' when the run was cut short before one). */
   answer: string;
   stopReason: StopReason;
   usage: AgentUsage;

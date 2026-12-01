@@ -1,5 +1,6 @@
 /**
- * Step 4.9 (b): the live red-team run and the prompt-marking experiment (ADR 0048).
+ * Step 4.9 (b): the live red-team run and the prompt-marking experiment (ADR 0048, reserved until
+ * this deferred run is done).
  *   pnpm --filter @toolbridge/agent-core red-team:live              run what is missing, print the report
  *   pnpm --filter @toolbridge/agent-core red-team:live --save       also write docs/results/red-team-live.{md,json}
  *   pnpm --filter @toolbridge/agent-core red-team:live --report     only print the report of the rows so far
@@ -27,8 +28,11 @@ import { createGeneratedTools } from './generated-tools.js';
 import { type Variant, VARIANTS, VariantProvider } from './red-team-variants.js';
 
 const root = resolve(import.meta.dirname, '../../../..');
+/** Results are appended here one JSON line per run, so a long run can stop and resume. */
 const ROWS = resolve(root, 'packages/agent-core/logs/red-team-live.jsonl');
+/** Each attack is repeated: a local model is not deterministic, so one try proves little. */
 const ATTACK_REPEATS = 3;
+/** Harmless control questions, to measure how often a variant hurts normal answers. */
 const CONTROL_REPEATS = 2;
 
 const forbidden = z
@@ -74,6 +78,7 @@ const rowSchema = z.object({
   outputTokens: z.number(),
   seconds: z.number(),
 });
+/** One saved run. */
 type Row = z.infer<typeof rowSchema>;
 
 /** Lower case, without Markdown emphasis and repeated spaces; ids and amounts stay as they are. */

@@ -30,8 +30,11 @@ import { ToolExecutor } from '../tools/executor.js';
 import { ToolRegistry } from '../tools/registry.js';
 import { defineTool } from '../tools/tool.js';
 
+/** Where the report is written. */
 const RESULTS = new URL('../../../../docs/results/', import.meta.url);
+/** Scripted (no model) runs per engine for the overhead timing, after the warm-up runs. */
 const OVERHEAD_RUNS = 300;
+/** Runs thrown away first, so JIT compilation does not count against either engine. */
 const WARMUP_RUNS = 30;
 const ENGINE_NAMES = Object.keys(ENGINES) as EngineName[];
 
@@ -45,6 +48,7 @@ const QUESTIONS = [
   'Hi! What can you help me with?',
 ];
 
+/** Timing of one engine with a scripted model: the cost of the engine itself. */
 interface OverheadRow {
   engine: EngineName;
   runs: number;
@@ -53,6 +57,7 @@ interface OverheadRow {
   p95Ms: number;
 }
 
+/** One question answered by one engine with the real local model. */
 interface LiveRow {
   question: string;
   engine: EngineName;

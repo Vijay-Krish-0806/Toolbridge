@@ -1,3 +1,7 @@
+/**
+ * Shared setup for the host store's end-to-end tests: boots the real app (compiled in dist/)
+ * against the Docker MongoDB, re-seeds it, and logs in as each staff role.
+ */
 import { createHmac } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';

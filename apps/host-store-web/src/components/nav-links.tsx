@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+/** The sidebar entries. */
 const LINKS = [
   { href: '/orders', label: 'Orders' },
   { href: '/approvals', label: 'Approvals' },
 ];
 
+/** The links, with the current page highlighted (aria-current for screen readers). */
 export function NavLinks() {
   const path = usePathname();
   return (

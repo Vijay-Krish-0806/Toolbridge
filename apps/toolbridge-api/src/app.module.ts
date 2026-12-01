@@ -1,3 +1,16 @@
+/**
+ * The root module of the platform API: which controllers (HTTP routes) and providers (services)
+ * exist in the API process.
+ *
+ * Module layout of the platform:
+ *   CoreModule      config, SSRF-safe HTTP client, encryption keys        (both processes)
+ *   PlatformModule  MongoDB, domain services, checkpointer, queue, ...     (both processes)
+ *   AppModule       HTTP controllers, the auth guard, API-only services    (API only, this file)
+ *   WorkerModule    the run worker and executor                            (worker only)
+ *
+ * NestJS concepts used here: a DYNAMIC MODULE (`register(config)` returns the module definition,
+ * so config is passed in instead of read from process.env), and a global guard via APP_GUARD.
+ */
 import {
   Controller,
   Get,
@@ -44,6 +57,7 @@ import { UsageController } from './usage/usage.controller.js';
 /** Liveness check; the only route without a key. */
 @Controller('health')
 export class HealthController {
+  /** Answers `{ status: 'ok' }` while the process is up (no database check). */
   @Get()
   @Public()
   check() {
@@ -57,6 +71,7 @@ export class HealthController {
  */
 @Injectable()
 export class Lifecycle implements OnModuleInit, OnApplicationShutdown {
+  /** Nest injects these by type or by token (see core.module.ts for the tokens). */
   constructor(
     @InjectConnection() private readonly connection: Connection,
     @Inject(OUTBOUND_HTTP) private readonly fetchClient: SafeHttpClient,

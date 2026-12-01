@@ -1,3 +1,8 @@
+/**
+ * DTOs (Data Transfer Objects) for the audit routes. A DTO is a class whose decorators
+ * (class-validator) describe valid input; the global ValidationPipe checks every request against it
+ * and refuses unknown fields, so a service only ever sees checked data.
+ */
 import { Type } from 'class-transformer';
 import {
   IsDate,

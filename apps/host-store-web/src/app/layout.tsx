@@ -1,3 +1,13 @@
+/**
+ * The root layout of the store's staff site (Step 7.0): the "host app" that EMBEDS the ToolBridge
+ * chat, the way a real customer would.
+ *
+ * Next.js App Router in short: files under app/ are routes; a `page.tsx` is a page and `layout.tsx`
+ * wraps the pages below it. Components are SERVER Components by default (they run on the server and
+ * may read cookies and secrets); a file starting with 'use client' runs in the browser too.
+ * Secrets therefore live only in server files (lib/host.ts, lib/toolbridge.ts, actions.ts, the API
+ * route), and the browser only ever holds a short-lived ToolBridge session token.
+ */
 import './globals.css';
 
 import type { Metadata } from 'next';
@@ -9,6 +19,7 @@ import { NavLinks } from '../components/nav-links';
 import { signOut } from '../lib/actions';
 import { currentStaff } from '../lib/host';
 
+/** The page title Next.js puts in <head>. */
 export const metadata: Metadata = { title: 'Host Store' };
 
 /**

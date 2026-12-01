@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for tenants: create one (admin key), and a tenant's own account settings and API keys.
+ */
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 
 import { AdminOnly, CurrentCaller, type Caller } from '../auth/auth.decorators.js';
@@ -52,6 +55,7 @@ export class TenantController {
     return this.tenants.setMonthlyTokenBudget(caller.tenantId, dto.monthlyTokenBudget);
   }
 
+  /** GET /api-keys: the tenant's keys (ids and labels only, never secrets). */
   @Get('api-keys')
   listKeys(@CurrentCaller() caller: Caller): Promise<ApiKeyView[]> {
     return this.tenants.listKeys(caller.tenantId);
@@ -63,6 +67,7 @@ export class TenantController {
     return this.tenants.createKey(caller.tenantId, dto.label);
   }
 
+  /** DELETE /api-keys/:keyId: revokes a key; it stops working at once. */
   @Delete('api-keys/:keyId')
   @HttpCode(200)
   revokeKey(@CurrentCaller() caller: Caller, @Param('keyId') keyId: string): Promise<ApiKeyView> {

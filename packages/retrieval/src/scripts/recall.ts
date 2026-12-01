@@ -22,9 +22,13 @@ import { ToolIndex, type ToolMatch } from '../tool-index.js';
 import { DEFAULT_SELECTOR, type SelectorOptions, selectFromMatches } from '../tool-selector.js';
 import { loadToolDataset, root, TOOL_DATASETS } from './eval-data.js';
 
+/** A separate database for the eval, so it never mixes with app data. */
 const EVAL_DB = 'toolbridge_retrieval_eval';
+/** The k values recall@k and hit@k are reported for. */
 const K_VALUES = [1, 3, 5, 10, 20];
+/** How deep each search goes; a tool below this rank counts as not found. */
 const K_MAX = 20;
+/** One question's outcome: where each expected group ranked, and the top matches. */
 interface QueryResult {
   id: string;
   q: string;
@@ -41,7 +45,9 @@ function scoreAt(result: QueryResult, k: number): { recall: number; hit: boolean
   return { recall: found / result.groupRanks.length, hit: found === result.groupRanks.length };
 }
 
+/** Average of a list; 0 for an empty list. */
 const mean = (xs: number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+/** 0.873 -> '87.3%'. */
 const pct = (x: number): string => `${(x * 100).toFixed(1)}%`;
 
 /** Value at quantile q (0..1) of a list, by nearest rank. */
@@ -176,6 +182,7 @@ async function runDataset(
   };
 }
 
+/** The type runDataset resolves to, read from the function itself instead of written twice. */
 type DatasetReport = Awaited<ReturnType<typeof runDataset>>;
 
 /** The report as markdown: one section per spec. */

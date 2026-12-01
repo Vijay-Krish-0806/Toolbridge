@@ -20,6 +20,7 @@ import type { RunEvent } from '@toolbridge/run-events';
 
 import { type GetToken, RunApiError, RunClient } from './client.js';
 
+/** The widget's CSS, placed inside its shadow root so it cannot leak out or be overridden. Hosts theme it through the --tb-* CSS variables, which do pass through. */
 const STYLE = `
   :host { display: block; font: 14px/1.5 system-ui, sans-serif; color: var(--tb-text, #1d1d1f); }
   * { box-sizing: border-box; }
@@ -65,6 +66,7 @@ type ApprovalRequired = Extract<RunEvent, { type: 'approval_required' }>;
 /** Why a request was dropped, as its abort reason. */
 const NEW_CHAT = 'new-chat';
 
+/** The custom element. The browser calls the *Callback methods below at fixed moments of its life (the Custom Elements lifecycle). */
 export class ToolbridgeChat extends HTMLElement {
   static readonly observedAttributes = ['api-base', 'heading', 'subheading'];
 
@@ -83,6 +85,10 @@ export class ToolbridgeChat extends HTMLElement {
   private openActions: HTMLElement | undefined;
   private stop: AbortController | undefined;
 
+  /**
+   * Builds the whole UI once, inside an open shadow root. Attributes are read later, in
+   * connectedCallback: an element made with document.createElement has none yet at this point.
+   */
   constructor() {
     super();
     this.root = this.attachShadow({ mode: 'open' });
@@ -118,6 +124,7 @@ export class ToolbridgeChat extends HTMLElement {
     });
   }
 
+  /** Called when the element is added to the page: sets the heading and resumes a run left open in another visit. */
   connectedCallback(): void {
     this.headingEl.textContent = this.getAttribute('heading') ?? 'Assistant';
     // Wait a tick so the host page can set getToken right after creating the element.
@@ -127,10 +134,12 @@ export class ToolbridgeChat extends HTMLElement {
     });
   }
 
+  /** Called when the element is removed: stops reading the event stream. */
   disconnectedCallback(): void {
     this.stop?.abort(); // stops following; the run itself continues on the server
   }
 
+  /** Called when one of `observedAttributes` changes: keeps the header in step. */
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
     if (name === 'heading') this.headingEl.textContent = value ?? 'Assistant';
     if (name === 'subheading') this.subheadingEl.textContent = value ?? '';
@@ -201,6 +210,7 @@ export class ToolbridgeChat extends HTMLElement {
     return this.stop.signal;
   }
 
+  /** Reads a run's events from `after` onwards and shows each one, saving the last number seen so a reload can continue from there. */
   private async followRun(
     client: RunClient,
     runId: string,
@@ -344,6 +354,7 @@ export class ToolbridgeChat extends HTMLElement {
     return button;
   }
 
+  /** A RunClient for this element's settings, or an error note when the host forgot to configure it. */
   private client(): RunClient | undefined {
     const apiBase = this.getAttribute('api-base');
     if (!apiBase || !this.getToken) {
@@ -353,23 +364,27 @@ export class ToolbridgeChat extends HTMLElement {
     return new RunClient(apiBase.replace(/\/$/, ''), this.getToken);
   }
 
+  /** Shows an error note and unlocks the input. */
   private fail(error: unknown): void {
     const message = error instanceof Error ? error.message : 'Something went wrong.';
     this.add('note error', message);
     this.busy(false);
   }
 
+  /** Locks or unlocks the input while a run is going. */
   private busy(on: boolean): void {
     this.button.disabled = on;
     this.input.disabled = on;
   }
 
+  /** Appends a line of text to the log and returns it. */
   private add(className: string, text: string): HTMLElement {
     const node = el('div', className, text);
     this.log.append(node);
     return node;
   }
 
+  /** Appends a collapsible block (summary plus preformatted body), for example a tool call's arguments. */
   private details(className: string, summary: string, body: string): HTMLElement {
     const node = document.createElement('details');
     node.className = className;
@@ -382,10 +397,12 @@ export class ToolbridgeChat extends HTMLElement {
     return node;
   }
 
+  /** The localStorage key for this API's open run (one per api-base). */
   private storageKey(): string {
     return `toolbridge-chat:${this.getAttribute('api-base') ?? ''}`;
   }
 
+  /** The localStorage key for this API's conversation id. */
   private conversationKey(): string {
     return `${this.storageKey()}:conversation`;
   }
@@ -409,6 +426,7 @@ export class ToolbridgeChat extends HTMLElement {
     }
   }
 
+  /** The run left open in an earlier visit, if any. */
   private loadRun(): SavedRun | undefined {
     try {
       const raw = localStorage.getItem(this.storageKey());
@@ -418,10 +436,12 @@ export class ToolbridgeChat extends HTMLElement {
     }
   }
 
+  /** Remembers the open run and the last event number seen. */
   private saveRun(run: SavedRun): void {
     this.store(this.storageKey(), JSON.stringify(run));
   }
 
+  /** Forgets the open run (it finished). */
   private clearRun(): void {
     this.store(this.storageKey(), undefined);
   }

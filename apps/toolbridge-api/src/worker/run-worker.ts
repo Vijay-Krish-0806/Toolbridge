@@ -1,3 +1,7 @@
+/**
+ * The BullMQ consumer in the worker process: takes legs off the queue, enforces the time limit and
+ * cancellation, and hands each leg to RunExecutor.
+ */
 import {
   Inject,
   Injectable,
@@ -47,6 +51,7 @@ export class RunWorker implements OnModuleInit, OnApplicationShutdown {
     private readonly executor: RunExecutor,
   ) {}
 
+  /** Starts listening for cancel requests, then starts the BullMQ worker. */
   async onModuleInit(): Promise<void> {
     // Cancel requests arrive on a pub/sub channel, because BullMQ's own cancelJob only reaches
     // jobs of the Worker object it is called on, not workers in other processes.

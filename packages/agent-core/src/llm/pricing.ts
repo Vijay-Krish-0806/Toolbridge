@@ -17,12 +17,15 @@ const price = z.strictObject({
   outputUsdPerMTok: z.number().min(0),
 });
 
+/** One model's price per million tokens, in and out. */
 export type ModelPrice = z.infer<typeof price>;
 
+/** The whole price file (config/llm-prices.json): model name -> its price. */
 const priceTableSchema = z.strictObject({
   models: z.record(z.string().min(1), price),
 });
 
+/** The checked price table. */
 export type PriceTable = z.infer<typeof priceTableSchema>;
 
 /**

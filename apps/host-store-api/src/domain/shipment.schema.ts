@@ -1,9 +1,16 @@
+/**
+ * Mongoose schema: shipments (one per shipped order, with carrier and tracking number).
+ */
 import { Schema, type Types } from 'mongoose';
 
+/** The allowed values (shipping carriers). One runtime array feeds the schema's `enum`, the DTO validators and Swagger. */
 export const CARRIERS = ['ups', 'fedex', 'dhl', 'usps'] as const;
+/** The same values as a TypeScript union, derived from the array so the two cannot drift. */
 export type Carrier = (typeof CARRIERS)[number];
 
+/** The allowed values (shipment states). One runtime array feeds the schema's `enum`, the DTO validators and Swagger. */
 export const SHIPMENT_STATUSES = ['in_transit', 'delivered'] as const;
+/** The same values as a TypeScript union, derived from the array so the two cannot drift. */
 export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
 
 /**
@@ -21,6 +28,7 @@ export interface Shipment {
   deliveredAt: Date | null;
 }
 
+/** The Mongoose schema for shipments: field types, required fields and enums, checked on every write. */
 export const shipmentSchema = new Schema<Shipment>(
   {
     orderId: { type: Schema.Types.ObjectId, ref: 'Order', required: true, index: true },

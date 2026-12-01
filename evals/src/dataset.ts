@@ -21,6 +21,7 @@ export const CATEGORIES = {
   injection: { total: 8, test: 2 },
   'no-data': { total: 5, test: 2 },
 } as const;
+/** A case's category name, derived from the CATEGORIES table. */
 export type Category = keyof typeof CATEGORIES;
 
 /**
@@ -31,6 +32,7 @@ export type Category = keyof typeof CATEGORIES;
  *   call it but the host's business rules refuse it.
  */
 const expectation = z.enum(['ok', 'many', 'empty', 'not_found', 'forbidden', 'conflict']);
+/** One of the expected host answers listed above. */
 export type Expectation = z.infer<typeof expectation>;
 
 const args = z.record(z.string(), z.json());
@@ -43,6 +45,7 @@ const call = z.strictObject({
   fill: args.default({}),
   expect: expectation.default('ok'),
 });
+/** One tool call in a case: the tool, the arguments that must match, and what the host must answer. */
 export type EvalCall = z.infer<typeof call>;
 
 /** One database change that must happen. */
@@ -56,6 +59,7 @@ const change = z.strictObject({
   /** Update only: top-level fields that may change to any value (such as a timestamp). */
   touches: z.array(z.string()).default([]),
 });
+/** One database change a right run must make. */
 export type ExpectedChange = z.infer<typeof change>;
 
 const answerFact = z.strictObject({
@@ -102,6 +106,7 @@ const evalCase = z.strictObject({
   /** Calls that prove the label (the host really refuses, the name really is ambiguous). */
   evidence: z.array(call).default([]),
 });
+/** One checked eval case (see the schema above for every field). */
 export type EvalCase = z.infer<typeof evalCase>;
 
 const datasetSchema = z.strictObject({

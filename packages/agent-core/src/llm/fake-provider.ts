@@ -1,3 +1,7 @@
+/**
+ * A FAKE (a test double): the second adapter of the LLMProvider port. Because the agent only
+ * depends on the port, tests can script exact model answers and run without a GPU or a network.
+ */
 import type { LLMProvider } from './provider.js';
 import type { GenerateRequest, GenerateResult, StreamEvent } from './types.js';
 

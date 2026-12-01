@@ -17,6 +17,7 @@ import { checkCase, checkSet } from '../static-check.js';
 import { loadStoreTools, type StoreTools } from '../store-tools.js';
 import { checkChanges, diffWorlds } from '../world.js';
 
+/** The agent eval dataset this script checks. */
 const DATASET = 'evals/agent/host-store.json';
 
 const { values: options } = parseArgs({

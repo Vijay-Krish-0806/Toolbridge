@@ -1,3 +1,7 @@
+/**
+ * The file-system side of the knowledge base: reads a folder of Markdown policy documents (for
+ * example knowledge/host-store/) and hands them to the pure chunker.
+ */
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 

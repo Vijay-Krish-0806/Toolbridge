@@ -1,3 +1,6 @@
+/**
+ * Pure pricing rules shared by the API and the seed.
+ */
 import type { Coupon } from './coupon.schema.js';
 
 /** Discount in integer cents. Shared by the seed and the order API so both price orders the same way. */

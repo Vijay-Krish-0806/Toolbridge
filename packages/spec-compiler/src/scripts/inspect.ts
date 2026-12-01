@@ -22,6 +22,7 @@ import { TOOL_NAME_PATTERN } from '../tools/naming.js';
 import { parseOverrides } from '../tools/overrides.js';
 import type { ToolDefinition } from '../tools/types.js';
 
+/** The parsed command-line flags of this script. */
 interface Args {
   source: string;
   showOps: boolean;

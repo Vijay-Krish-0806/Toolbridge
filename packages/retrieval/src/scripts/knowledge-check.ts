@@ -24,9 +24,12 @@ import { KnowledgeIndex, type KnowledgeScope } from '../knowledge/knowledge-inde
 import { loadKnowledgeDir } from '../knowledge/load.js';
 import type { ReindexSummary } from '../tool-index.js';
 
+// A throwaway database and fake tenant, so the check never touches real data.
 const CHECK_DB = 'toolbridge_knowledge_check';
 const SCOPE: KnowledgeScope = { tenantId: 'check-tenant', source: 'host-store' };
+/** The chunk the check edits, to prove a reindex re-embeds only what changed. */
 const EDITED = 'refund-policy#damaged-items';
+/** Sample staff questions whose top passages are printed for a human to eyeball. */
 const QUERIES = [
   'the parcel arrived smashed, what do we do?',
   'who is allowed to ship orders?',

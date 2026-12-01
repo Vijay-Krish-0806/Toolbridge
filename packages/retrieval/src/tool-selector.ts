@@ -8,6 +8,7 @@
  */
 import type { IndexScope, ToolIndex, ToolMatch } from './tool-index.js';
 
+/** The knobs of the selection policy above. */
 export interface SelectorOptions {
   /** Tools to offer normally. */
   k: number;
@@ -30,6 +31,7 @@ export const DEFAULT_SELECTOR: Omit<SelectorOptions, 'core'> = {
   minTopScore: 0.85,
 };
 
+/** The tools picked for one request, and why (top-k or the wider fallback). */
 export interface VectorToolSelection {
   /** Tool names to offer, best match first, then core tools that were not already included. */
   names: string[];
@@ -39,6 +41,7 @@ export interface VectorToolSelection {
   matches: ToolMatch[];
 }
 
+/** The selection policy bound to one index and one tenant/spec scope. */
 export class VectorToolSelector {
   /** Validates the options once, so a bad k fails at startup instead of on a request. */
   constructor(

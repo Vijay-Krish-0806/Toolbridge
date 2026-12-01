@@ -1,3 +1,6 @@
+/**
+ * HTTP: a signed-in user can list and delete what the assistant remembers about them.
+ */
 import { Controller, Delete, Get, HttpCode, Param } from '@nestjs/common';
 
 import { CurrentSession, SessionOnly } from '../auth/auth.decorators.js';
@@ -27,6 +30,7 @@ export class MemoriesController {
   }
 }
 
+/** The memory owner, taken only from the verified session (never from the request). */
 function ownerOf(session: SessionCaller) {
   return { tenantId: session.tenantId, specId: session.specId, userId: session.userId };
 }

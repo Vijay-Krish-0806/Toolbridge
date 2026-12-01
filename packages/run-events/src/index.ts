@@ -9,6 +9,7 @@
  */
 import { z } from 'zod';
 
+/** The schema version every event carries in its `v` field. */
 export const RUN_EVENTS_VERSION = 1;
 
 /** A piece of the assistant's answer text (pieces are combined about every 100 ms). */
@@ -75,14 +76,24 @@ export const runEventData = {
   run_finished: runFinished,
 } as const;
 
+/** `'text_delta' | 'tool_call_started' | ...`, derived from the map above so it cannot drift. */
 export type RunEventType = keyof typeof runEventData;
+/** The same names as a runtime array (`Object.keys` is typed `string[]`, hence the cast). */
 export const RUN_EVENT_TYPES = Object.keys(runEventData) as RunEventType[];
 
-/** `{ type, data }` for one event type, before the log numbers it. */
+/**
+ * `{ type, data }` for one event type, before the log numbers it.
+ * This is a "mapped type, then indexed": build `{ text_delta: {...}, tool_call_started: {...} }`
+ * and take the union of its values, so `type` and `data` always belong together.
+ */
 export type RunEventBody = {
   [T in RunEventType]: { type: T; data: z.infer<(typeof runEventData)[T]> };
 }[RunEventType];
 
+/**
+ * Wraps one event type's data in the fields every event shares (version, run, sequence, time).
+ * A generic helper, so the five envelopes below are written once instead of five times.
+ */
 const envelope = <T extends RunEventType>(type: T) =>
   z.object({
     v: z.literal(RUN_EVENTS_VERSION),
@@ -95,7 +106,10 @@ const envelope = <T extends RunEventType>(type: T) =>
     data: runEventData[type],
   });
 
-/** One event as it goes over the wire. */
+/**
+ * One event as it goes over the wire. A DISCRIMINATED UNION: zod reads `type` first and checks
+ * `data` against only that type's schema, and TypeScript narrows `data` after `if (e.type === ...)`.
+ */
 export const runEventSchema = z.discriminatedUnion('type', [
   envelope('text_delta'),
   envelope('tool_call_started'),
@@ -104,6 +118,7 @@ export const runEventSchema = z.discriminatedUnion('type', [
   envelope('run_finished'),
 ]);
 
+/** The TypeScript type of one wire event, derived from the schema above. */
 export type RunEvent = z.infer<typeof runEventSchema>;
 
 /** Parses an event; throws with a readable message on anything that is not a v1 event. */

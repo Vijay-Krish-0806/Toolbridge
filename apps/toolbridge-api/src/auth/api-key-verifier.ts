@@ -1,3 +1,8 @@
+/**
+ * Tenant API key verification (ADR 0019). A key is `tb_<keyId>_<secret>` (see api-key.ts): the
+ * id finds the row, and only a HASH of the secret is stored, so a database leak does not leak
+ * usable keys.
+ */
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';

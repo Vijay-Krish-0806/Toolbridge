@@ -24,6 +24,7 @@ import {
 } from '@langchain/langgraph-checkpoint';
 import type { Collection, Db, Filter } from 'mongodb';
 
+/** One stored item in MongoDB. */
 interface StoreDoc {
   /**
    * The namespace joined with NUL (a label can never contain it). One string, not an array: a
@@ -39,6 +40,7 @@ interface StoreDoc {
   expiresAt: Date;
 }
 
+/** Where MongoStore keeps items and how long they live. */
 export interface MongoStoreOptions {
   /** The database to keep items in (the caller owns the client and its lifetime). */
   db: Db;
@@ -48,12 +50,15 @@ export interface MongoStoreOptions {
   collection?: string;
 }
 
+/** NUL joins namespace labels into one `path` string; labels may not contain it (checked in pathOf). */
 const SEPARATOR = '\u0000';
 
+/** The long-term store. Extends LangGraph's BaseStore, which builds get/put/search on `batch`. */
 export class MongoStore extends BaseStore {
   private readonly items: Collection<StoreDoc>;
   private readonly ttlMs: number;
 
+  /** Keeps the collection handle and TTL. Call `setup()` once before use to create the indexes. */
   constructor(options: MongoStoreOptions) {
     super();
     this.items = options.db.collection(options.collection ?? 'store_items');
@@ -84,6 +89,10 @@ export class MongoStore extends BaseStore {
     return results as OperationResults<Op>;
   }
 
+  /**
+   * Runs one operation. LangGraph's Operation is a union told apart by which keys are present:
+   * `namespacePrefix` -> search; `key` without `value` -> get; `value: null` -> delete; else put.
+   */
   private async run(operation: Operation): Promise<Item | SearchItem[] | null | undefined> {
     if ('namespacePrefix' in operation) {
       if (operation.query !== undefined) throw new Error('MongoStore: query is not supported.');
@@ -163,6 +172,7 @@ function pathOf(namespace: string[]): string {
   return namespace.join(SEPARATOR);
 }
 
+/** Stored document -> LangGraph Item: drops our own fields (`path`, `expiresAt`, `_id`). */
 function toItem(doc: StoreDoc): Item {
   const { namespace, key, value, createdAt, updatedAt } = doc;
   return { namespace, key, value, createdAt, updatedAt };

@@ -1,3 +1,8 @@
+/**
+ * A dev-only sign-in page for trying the chat without a host app (ADR 0029, 0037). The controller
+ * is only REGISTERED when PLATFORM_ENV=development (see app.module.ts), so in any other
+ * environment its routes do not exist at all, which is safer than a check inside the route.
+ */
 import { randomBytes } from 'node:crypto';
 import type { ServerResponse } from 'node:http';
 

@@ -44,6 +44,7 @@ export interface StartedRun {
   conversationId: string;
 }
 
+/** The widget's HTTP client for the run API: start runs, follow their events, decide approvals. Caches the session token and renews it shortly before it expires. */
 export class RunClient {
   private cached: SessionToken | undefined;
 
@@ -68,6 +69,7 @@ export class RunClient {
     }
   }
 
+  /** POST /runs once, with or without a conversation id. */
   private async postRun(message: string, conversationId?: string): Promise<StartedRun> {
     const response = await this.request('/runs', {
       method: 'POST',

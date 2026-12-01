@@ -1,3 +1,6 @@
+/**
+ * Validated request bodies for the connection routes (see audit.dto.ts for what a DTO is).
+ */
 import {
   IsIn,
   IsInt,
@@ -67,6 +70,7 @@ export class SetConnectionDto {
   cacheTtlSeconds?: number;
 }
 
+/** POST .../tools/:toolName/call. The arguments are checked later, by the tool's own schema. */
 export class CallToolDto {
   /** The tool's arguments, as the tool's input schema describes them. */
   @IsOptional()

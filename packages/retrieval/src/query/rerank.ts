@@ -11,6 +11,7 @@ import { z } from 'zod';
 import type { OllamaJson } from './ollama-json.js';
 import type { RewriteTarget } from './rewrite.js';
 
+/** One first-stage result to rerank: its id and the text the model reads. */
 export interface Candidate {
   id: string;
   text: string;
@@ -21,6 +22,7 @@ const PICK = 8;
 /** Characters of each candidate the model reads: enough for a name and a description. */
 const SNIPPET = 400;
 
+/** The system prompt per target: what "useful" means differs for tools and for policy passages. */
 const PROMPTS: Record<RewriteTarget, string> = {
   tools:
     'You rank API operations for a store staff request. Pick the operations an assistant would ' +

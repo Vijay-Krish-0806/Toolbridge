@@ -1,3 +1,7 @@
+/**
+ * The host store's own audit trail: one AuditEvent per successful write, written inside the same
+ * transaction as the write. (ToolBridge keeps a separate audit log of agent tool calls.)
+ */
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type ClientSession } from 'mongoose';
@@ -6,6 +10,7 @@ import { Clock } from '../common/clock.js';
 import type { AuditEvent } from '../domain/audit-event.schema.js';
 import { MODEL } from '../domain/models.js';
 
+/** What happened: an action name (for example "order.cancel") and the record it touched. */
 export interface AuditEntry {
   action: string;
   targetType: string;
@@ -13,6 +18,7 @@ export interface AuditEntry {
   details?: Record<string, unknown>;
 }
 
+/** Writes audit events (only inserts). */
 @Injectable()
 export class AuditService {
   constructor(

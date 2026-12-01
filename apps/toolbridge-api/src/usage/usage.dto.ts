@@ -1,3 +1,6 @@
+/**
+ * Validated query for the usage report.
+ */
 import { Type } from 'class-transformer';
 import { IsDate, IsOptional } from 'class-validator';
 

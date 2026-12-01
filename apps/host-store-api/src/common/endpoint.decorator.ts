@@ -1,3 +1,7 @@
+/**
+ * `@Endpoint`: a COMPOSED DECORATOR (applyDecorators) that sets a route's role rule and all of its
+ * Swagger documentation from one object.
+ */
 import { applyDecorators } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -13,6 +17,7 @@ import {
 import { Public, Roles } from '../auth/auth.decorators.js';
 import type { Role } from '../domain/user.schema.js';
 
+/** Everything one route declares about itself: docs, response type, roles, error cases. */
 interface EndpointOptions {
   summary: string;
   description: string;

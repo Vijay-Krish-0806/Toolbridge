@@ -6,6 +6,10 @@
 /** A JSON Schema object describing a tool's arguments. */
 export type JsonSchema = Record<string, unknown>;
 
+/**
+ * A tool as the MODEL sees it in the request: name, description, argument schema. (Not the same
+ * type as spec-compiler's ToolDefinition, which also carries HTTP bindings, safety and risk.)
+ */
 export interface ToolDefinition {
   name: string;
   description: string;
@@ -22,16 +26,19 @@ export interface ToolCall {
   arguments: string;
 }
 
+/** Instructions from us (the system prompt). The model treats them as its rules. */
 export interface SystemMessage {
   role: 'system';
   content: string;
 }
 
+/** What the person typed. */
 export interface UserMessage {
   role: 'user';
   content: string;
 }
 
+/** What the model said: answer text, tool calls, or both. */
 export interface AssistantMessage {
   role: 'assistant';
   content: string;
@@ -45,8 +52,10 @@ export interface ToolResultMessage {
   content: string;
 }
 
+/** Any message in a conversation; `role` is the discriminant that tells them apart. */
 export type ChatMessage = SystemMessage | UserMessage | AssistantMessage | ToolResultMessage;
 
+/** One call to the model: the conversation so far and the tools it may use. */
 export interface GenerateRequest {
   messages: ChatMessage[];
   tools?: ToolDefinition[];
@@ -67,11 +76,13 @@ export interface GenerateRequest {
 /** Why the model stopped. Don't use it to detect tool calls: check `message.toolCalls` instead. */
 export type FinishReason = 'stop' | 'tool_calls' | 'length' | 'other';
 
+/** Tokens read (the prompt) and written (the answer) by one model call: what it costs. */
 export interface Usage {
   inputTokens: number;
   outputTokens: number;
 }
 
+/** The model's complete reply to one GenerateRequest. */
 export interface GenerateResult {
   message: AssistantMessage;
   finishReason: FinishReason;

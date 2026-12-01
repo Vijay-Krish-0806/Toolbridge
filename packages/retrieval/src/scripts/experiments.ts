@@ -38,8 +38,11 @@ import { ToolIndex } from '../tool-index.js';
 import { waitFor } from '../vector-index.js';
 import { loadToolDataset, root, TOOL_DATASETS } from './eval-data.js';
 
+/** Results kept per question per variant. */
 const DEPTH = 20;
+/** The k values hit@k is reported for. */
 const KS = [1, 3, 5] as const;
+/** Every variant compared; `vector` is the baseline the others must beat. */
 const VARIANTS = [
   'vector',
   'keyword',
@@ -49,6 +52,7 @@ const VARIANTS = [
   'rerank(vector)',
   'rerank(hybrid)',
 ] as const;
+/** `'vector' | 'keyword' | ...`: the union of the array's values (`as const` keeps them literal). */
 type Variant = (typeof VARIANTS)[number];
 
 /**
@@ -60,12 +64,14 @@ type Variant = (typeof VARIANTS)[number];
  */
 const RULE = { MIN_GAIN: 2, MAX_LOSS: 1, SLOW_MS: 1000, MIN_GAIN_SLOW: 4 };
 
+/** One labelled question (tool or policy), in the shared shape both datasets are turned into. */
 interface Item {
   id: string;
   q: string;
   expect: string[][];
 }
 
+/** One dataset ready to run: its questions plus a search function over the right index. */
 interface Dataset {
   name: string;
   target: RewriteTarget;
@@ -76,11 +82,13 @@ interface Dataset {
   hash: string;
 }
 
+/** One question under one variant: the ids it returned and how long it took. */
 interface Run {
   ranked: string[];
   ms: number;
 }
 
+/** The labelled policy questions (the knowledge side). */
 const POLICY_DATASET = 'evals/knowledge/host-store.json';
 const policyDataset = z.object({
   queries: z.array(
@@ -88,6 +96,7 @@ const policyDataset = z.object({
   ),
 });
 
+/** A short fingerprint of a dataset file, saved with results to show which version was scored. */
 const hash = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 12);
 
 /** 1-based rank at which every expect group has a match, or undefined beyond the list. */
@@ -99,6 +108,7 @@ function hitRank(expect: string[][], ranked: string[]): number | undefined {
   return ranks.every((r) => r !== undefined) ? Math.max(...ranks) : undefined;
 }
 
+/** The middle value (lower middle for an even count); 0 for an empty list. */
 const median = (xs: number[]): number => {
   const sorted = [...xs].sort((a, b) => a - b);
   return sorted.length ? (sorted[Math.floor((sorted.length - 1) / 2)] ?? 0) : 0;
@@ -177,6 +187,7 @@ async function loadDatasets(client: MongoClient): Promise<Dataset[]> {
   return datasets;
 }
 
+/** Everything measured on one dataset: every variant's runs, plus the rewritten queries. */
 interface Result {
   dataset: Dataset;
   runs: Record<Variant, Run[]>;
@@ -246,7 +257,9 @@ async function runAll(datasets: Dataset[], llm: OllamaJson): Promise<Result[]> {
   return results;
 }
 
+/** One variant's score on one dataset. */
 interface Score {
+  /** k -> how many questions were fully answered within the top k. */
   hits: Record<number, number>;
   medianMs: number;
   /** Question ids that hit at the key k, for the gained/lost lists. */
@@ -265,6 +278,7 @@ function score(d: Dataset, runs: Run[]): Score {
   return { hits, medianMs: median(runs.map((r) => r.ms)), hitIds };
 }
 
+/** One variant against the `vector` baseline, and whether the decision rule keeps it. */
 interface Comparison {
   variant: Variant;
   /** Per dataset, in order: questions gained and lost at the key k, against vector. */

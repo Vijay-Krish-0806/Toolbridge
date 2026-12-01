@@ -22,6 +22,7 @@ export function loadRepoEnv(): void {
   if (existsSync(file)) process.loadEnvFile(file);
 }
 
+/** The MCP server's own env variables (the host API ones come from agent-core's loader). */
 const envSchema = z.object({
   /** The OpenAPI spec to serve (file path or URL). */
   TOOLBRIDGE_SPEC: z.string().min(1).default('specs/host-store.json'),
@@ -33,6 +34,7 @@ const envSchema = z.object({
   MCP_HTTP_PORT: z.coerce.number().int().min(1).max(65_535).default(3333),
 });
 
+/** The checked settings, paths already resolved against the repo root. */
 export interface McpServerConfig {
   spec: string;
   overridesFile: string;

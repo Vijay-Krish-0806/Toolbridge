@@ -1,3 +1,6 @@
+/**
+ * The Nest module of the worker process (see app.module.ts for the module layout).
+ */
 import { Module, type DynamicModule } from '@nestjs/common';
 import { type LLMProvider, OpenAICompatibleProvider } from '@toolbridge/agent-core';
 
@@ -19,6 +22,7 @@ export interface WorkerOverrides {
  */
 @Module({})
 export class WorkerModule {
+  /** The worker module for this config; tests pass overrides (a scripted model). */
   static register(config: PlatformConfig, overrides: WorkerOverrides = {}): DynamicModule {
     return {
       module: WorkerModule,

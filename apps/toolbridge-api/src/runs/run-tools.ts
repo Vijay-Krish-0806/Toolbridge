@@ -1,3 +1,8 @@
+/**
+ * Assembles everything one run leg needs (the "composition root" of a run): the spec's tools, the
+ * executor with RBAC, audit, credentials, idempotency keys, cache, breaker and rate limit, plus the
+ * approval policy and the tool selector. Built fresh for every leg from the database.
+ */
 import { createHash } from 'node:crypto';
 
 import { Inject, Injectable } from '@nestjs/common';

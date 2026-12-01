@@ -6,10 +6,12 @@
  */
 import { cookies } from 'next/headers';
 
+/** The host store API's address (server-side env). */
 const HOST_API = process.env.HOST_API_URL ?? 'http://127.0.0.1:3000';
 /** The cookie that holds the signed-in user's host token. */
 export const SESSION_COOKIE = 'hs_session';
 
+/** The signed-in staff member, as GET /auth/me returns it. */
 export interface Staff {
   _id: string;
   name: string;
@@ -17,6 +19,7 @@ export interface Staff {
   role: 'owner' | 'support' | 'warehouse';
 }
 
+/** The order fields the pages show (a subset of the host API's order). */
 export interface Order {
   _id: string;
   number: string;

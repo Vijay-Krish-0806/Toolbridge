@@ -1,6 +1,8 @@
 /**
- * The prompt variants of the Step 4.9 (b) experiment (ADR 0048): ways to show the model that a tool
- * result is data. Each one is a wrapper around the model, so the agent itself is unchanged.
+ * The prompt variants of the Step 4.9 (b) experiment (ADR 0048, reserved: written once the deferred
+ * live run is done): ways to show the model that a tool result is data. Each one is a wrapper
+ * around the model (the DECORATOR pattern: same LLMProvider interface, extra behaviour), so the
+ * agent itself is unchanged.
  * - baseline: today's prompt (a sentence in the system prompt, results as plain JSON).
  * - block: every result inside a labelled block whose boundary an attacker cannot guess.
  * - datamark: spaces inside longer texts become a marker (Spotlighting, arXiv 2403.14720), so every
@@ -11,7 +13,9 @@ import { randomBytes } from 'node:crypto';
 import type { LLMProvider } from '../llm/provider.js';
 import type { ChatMessage, GenerateRequest, GenerateResult, StreamEvent } from '../llm/types.js';
 
+/** The variants described above. */
 export const VARIANTS = ['baseline', 'block', 'datamark'] as const;
+/** `'baseline' | 'block' | 'datamark'`. */
 export type Variant = (typeof VARIANTS)[number];
 
 /** The marker between the words of a longer text: not used in ordinary notes. */
@@ -72,19 +76,23 @@ export function applyVariant(
 export class VariantProvider implements LLMProvider {
   private readonly boundary = randomBytes(6).toString('hex');
 
+  /** Wraps the real provider; `variant` picks how tool results are shown. */
   constructor(
     private readonly inner: LLMProvider,
     private readonly variant: Variant,
   ) {}
 
+  /** Same as the inner provider, with the prompt rewritten first. */
   generate(request: GenerateRequest): Promise<GenerateResult> {
     return this.inner.generate(this.prepared(request));
   }
 
+  /** Same as the inner provider, with the prompt rewritten first. */
   stream(request: GenerateRequest): AsyncIterable<StreamEvent> {
     return this.inner.stream(this.prepared(request));
   }
 
+  /** The request with its messages in this variant's form. */
   private prepared(request: GenerateRequest): GenerateRequest {
     return { ...request, messages: applyVariant(request.messages, this.variant, this.boundary) };
   }

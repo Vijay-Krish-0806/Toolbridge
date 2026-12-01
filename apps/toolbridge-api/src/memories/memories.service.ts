@@ -1,3 +1,6 @@
+/**
+ * Long-term user memories on top of packages/checkpoint-mongo's MongoStore (ADR 0045).
+ */
 import { createHash } from 'node:crypto';
 
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';

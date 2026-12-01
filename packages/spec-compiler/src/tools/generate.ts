@@ -17,11 +17,14 @@ import type {
   ToolWarning,
 } from './types.js';
 
+/** Tool descriptions are cut to this many characters: the model reads every one on every turn. */
 export const MAX_TOOL_DESCRIPTION = 1000;
 
+/** Methods that only read, so their tools are `safety: 'read'` and `risk: 'low'` by default. */
 const READ_METHODS: ReadonlySet<HttpMethod> = new Set(['get', 'head', 'options']);
 /** Methods whose request body we ignore: HTTP gives a body on GET/HEAD no defined meaning. */
 const NO_BODY_METHODS: ReadonlySet<HttpMethod> = new Set(['get', 'head']);
+/** Risk levels from lowest to highest; the index gives the order when picking the highest. */
 const RISK_ORDER: readonly RiskLevel[] = ['low', 'medium', 'high'];
 
 /** One operation's binding plus the argument schemas it contributes to the tool's input. */

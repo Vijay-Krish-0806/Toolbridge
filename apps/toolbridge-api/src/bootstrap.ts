@@ -1,3 +1,7 @@
+/**
+ * HTTP-level settings for the platform API, kept out of main.ts so the e2e tests can apply the
+ * very same ones to their test app.
+ */
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 
@@ -18,7 +22,7 @@ export function configureApp(app: NestExpressApplication, config: PlatformConfig
     new ValidationPipe({
       whitelist: true, // drop properties without validation decorators
       forbidNonWhitelisted: true, // ...and reject the request instead of silently dropping them
-      transform: true,
+      transform: true, // turn the plain JSON body into an instance of the DTO class
     }),
   );
 }

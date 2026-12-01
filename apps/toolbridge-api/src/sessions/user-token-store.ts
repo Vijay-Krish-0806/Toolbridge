@@ -1,3 +1,7 @@
+/**
+ * Delegated credentials (Step 4.4c, ADR 0038): the host user's own API token, stored encrypted
+ * with the session and bound to it by AAD, so a tool call can act AS that user.
+ */
 import { Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';

@@ -1,3 +1,6 @@
+/**
+ * HTTP: POST /auth/login (email + password -> JWT) and GET /auth/me.
+ */
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Endpoint } from '../common/endpoint.decorator.js';
@@ -5,6 +8,7 @@ import { CurrentUser, type AuthUser } from './auth.decorators.js';
 import { LoginDto, StaffDto, TokenDto } from './auth.dto.js';
 import { AuthService } from './auth.service.js';
 
+/** Login and "who am I". */
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -31,6 +35,7 @@ export class AuthController {
     description: 'Returns the profile and role of the staff member who owns the access token.',
     ok: StaffDto,
   })
+  /** GET /auth/me: the signed-in staff member. */
   me(@CurrentUser() user: AuthUser): Promise<StaffDto> {
     return this.auth.me(user);
   }

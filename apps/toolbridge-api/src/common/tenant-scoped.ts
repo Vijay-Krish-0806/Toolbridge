@@ -6,6 +6,7 @@
  */
 import { Types } from 'mongoose';
 
+/** A MongoDB query filter or `$set` object, kept loosely typed at this boundary. */
 export type Filter = Record<string, unknown>;
 
 /**

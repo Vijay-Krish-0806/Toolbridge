@@ -1,3 +1,8 @@
+/**
+ * The real LLM adapter. Many servers (Ollama, LM Studio, vLLM, OpenAI) speak the same "Chat
+ * Completions" HTTP API, so one adapter built on the official `openai` SDK covers all of them;
+ * only `baseURL` changes. The message format translation lives in openai-mapping.ts.
+ */
 import OpenAI from 'openai';
 import type { LLMProvider } from './provider.js';
 import {
@@ -8,6 +13,7 @@ import {
 } from './openai-mapping.js';
 import type { GenerateRequest, GenerateResult, StreamEvent } from './types.js';
 
+/** Connection settings for the adapter (usually built from LLMConfig). */
 export interface OpenAICompatibleOptions {
   baseURL: string;
   apiKey: string;

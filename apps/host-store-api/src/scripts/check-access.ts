@@ -15,22 +15,26 @@
 import { loadConfig } from '../config.js';
 import { ROLES, type Role } from '../domain/user.schema.js';
 
+/** One route and the roles its OpenAPI description says may call it. */
 interface Operation {
   method: string;
   path: string;
   allowed: readonly Role[] | 'public';
 }
 
+/** The part of the OpenAPI document this script reads. */
 interface OpenApiDoc {
   paths: Record<string, Record<string, { description?: string }>>;
 }
 
 const MISSING_ID = '000000000000000000000000'; // a valid ObjectId that no record has
+/** Path parameters filled with MISSING_ID, so a call is safe: it can only ever get 404. */
 const ID_PARAMS = new Set(['id', 'productId']);
 
 const config = loadConfig();
 const base = `http://127.0.0.1:${String(config.PORT)}`;
 
+/** Reads every route's allowed roles from its description ("Allowed roles: ..." or "No login needed."). */
 function parseOperations(doc: OpenApiDoc): Operation[] {
   return Object.entries(doc.paths).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, op]) => {
@@ -46,6 +50,7 @@ function parseOperations(doc: OpenApiDoc): Operation[] {
   );
 }
 
+/** Logs in as one staff role and returns the token. */
 async function login(role: Role): Promise<string> {
   const response = await fetch(`${base}/auth/login`, {
     method: 'POST',
@@ -56,6 +61,7 @@ async function login(role: Role): Promise<string> {
   return ((await response.json()) as { accessToken: string }).accessToken;
 }
 
+/** Calls one route as one caller (or with no token) and returns the HTTP status. */
 async function call(op: Operation, token: string | null): Promise<number> {
   const url =
     base +
@@ -72,6 +78,7 @@ async function call(op: Operation, token: string | null): Promise<number> {
   return response.status;
 }
 
+/** Compares a status with the documented rule: 401 without a token, 403 for a wrong role, anything else when allowed. Returns a problem text or null. */
 function check(op: Operation, who: Role | 'none', status: number): string | null {
   const isWrite = op.method !== 'get';
   if (op.allowed === 'public')

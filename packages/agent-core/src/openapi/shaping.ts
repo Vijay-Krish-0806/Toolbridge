@@ -8,8 +8,10 @@
  */
 import type { ResultShape } from '@toolbridge/spec-compiler';
 
+/** A JSON object of unknown shape. */
 type Json = Record<string, unknown>;
 
+/** The page shape our APIs return for lists (see the host store's pagination, ADR 0004). */
 interface Page {
   items: unknown[];
   page: number;

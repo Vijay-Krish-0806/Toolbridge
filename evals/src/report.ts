@@ -3,6 +3,7 @@ import { CATEGORIES, type EvalCase } from './dataset.js';
 import type { CaseRun } from './run-case.js';
 import type { Score } from './score.js';
 
+/** A case, one of its runs, and that run's score. */
 export interface ScoredRun {
   case: EvalCase;
   run: CaseRun;

@@ -1,3 +1,17 @@
+/**
+ * @toolbridge/spec-compiler: turns an OpenAPI 3.x spec into tools an agent can call. It works
+ * like a small compiler, in stages:
+ *
+ *   load.ts       read + validate the spec (file, URL or upload), safely (no external $refs)
+ *   normalize.ts  OpenAPI -> ApiModel, the intermediate representation (model.ts, ADR 0013)
+ *   tools/*       ApiModel + overrides -> ToolDefinition[] (names, flat argument schemas, safety,
+ *                 risk, HTTP bindings; ADR 0014)
+ *   compile.ts    the whole pipeline behind a content-addressed cache (cache.ts, hash.ts, ADR 0017)
+ *   diff.ts       compares two API versions and flags breaking changes
+ *
+ * Everything except load.ts and FileCache is PURE (no I/O), which is why the golden snapshot
+ * tests can pin the output exactly.
+ */
 export type * from './model.js';
 export { loadSpec, SpecLoadError, type LoadOptions, type OpenApi3Document } from './load.js';
 export { normalize } from './normalize.js';

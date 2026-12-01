@@ -1,8 +1,14 @@
+/**
+ * Mongoose schema: refunds (requested, then approved or rejected by the owner).
+ */
 import { Schema, type Types } from 'mongoose';
 
+/** The allowed values (refund states). One runtime array feeds the schema's `enum`, the DTO validators and Swagger. */
 export const REFUND_STATUSES = ['pending', 'completed', 'rejected'] as const;
+/** The same values as a TypeScript union, derived from the array so the two cannot drift. */
 export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
+/** The allowed values (why a refund was asked for). One runtime array feeds the schema's `enum`, the DTO validators and Swagger. */
 export const REFUND_REASONS = [
   'damaged',
   'not_as_described',
@@ -10,6 +16,7 @@ export const REFUND_REASONS = [
   'changed_mind',
   'other',
 ] as const;
+/** The same values as a TypeScript union, derived from the array so the two cannot drift. */
 export type RefundReason = (typeof REFUND_REASONS)[number];
 
 /**
@@ -31,6 +38,7 @@ export interface Refund {
   decisionNote: string | null;
 }
 
+/** The Mongoose schema for refunds: field types, required fields and enums, checked on every write. */
 export const refundSchema = new Schema<Refund>(
   {
     orderId: { type: Schema.Types.ObjectId, ref: 'Order', required: true, index: true },

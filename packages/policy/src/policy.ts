@@ -24,6 +24,10 @@ const pattern = z
   .string()
   .regex(/^[A-Za-z0-9_*]+$/, 'Use tool-name characters and * only, for example "orders_*".');
 
+/**
+ * One role's tool access. `strictObject` rejects unknown keys, so a typo such as `"alow"` is an
+ * error at startup instead of a role that silently has no access.
+ */
 const roleRules = z.strictObject({
   /** Tools this role may use. Empty or missing means none. */
   allow: z.array(pattern).default([]),
@@ -37,6 +41,11 @@ const roleRules = z.strictObject({
  */
 export const approvalLevel = z.enum(['none', 'required', 'high']);
 
+/**
+ * One approval rule, for example "refunds_request with amountCents above 10000 needs `high`".
+ * `.refine` adds a check across fields that a plain shape cannot express: a threshold needs both
+ * the argument name and the number.
+ */
 const approvalRule = z
   .strictObject({
     tools: z.array(pattern).min(1),
@@ -49,6 +58,7 @@ const approvalRule = z
     message: '"arg" and "above" must be given together.',
   });
 
+/** The approvals block of the file: a default level plus ordered rules. */
 const approvalRules = z.strictObject({
   /** The level for a write no rule matches. Missing means `required`: safe by default. */
   default: approvalLevel.default('required'),
@@ -56,6 +66,10 @@ const approvalRules = z.strictObject({
   rules: z.array(approvalRule).default([]),
 });
 
+/**
+ * The whole policy file. The schema is the single source of truth: the TypeScript types below are
+ * DERIVED from it with `z.infer`, so the runtime check and the compile-time type cannot drift apart.
+ */
 export const policySchema = z.strictObject({
   version: z.literal(1),
   /** Role name -> its rules. A role that is not listed here has no access at all. */
@@ -64,6 +78,7 @@ export const policySchema = z.strictObject({
   approvals: approvalRules.default({ default: 'required', rules: [] }),
 });
 
+// The TypeScript types, derived from the schemas (see policySchema above).
 export type Policy = z.infer<typeof policySchema>;
 export type RoleRules = z.infer<typeof roleRules>;
 export type ApprovalLevel = z.infer<typeof approvalLevel>;

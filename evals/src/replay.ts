@@ -10,6 +10,7 @@ import type { EvalHost } from './host.js';
 import type { StoreTools } from './store-tools.js';
 import { checkChanges, diffWorlds, type World } from './world.js';
 
+/** What the replay of one case found. */
 export interface ReplayResult {
   problems: string[];
   /** True when the database must be reset before the next case. */
@@ -77,6 +78,7 @@ async function runCall(
   };
 }
 
+/** HTTP status -> the Expectation it proves. */
 const STATUS: Partial<Record<number, Expectation>> = {
   403: 'forbidden',
   404: 'not_found',

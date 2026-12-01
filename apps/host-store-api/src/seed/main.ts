@@ -1,3 +1,7 @@
+/**
+ * Script `pnpm seed`: wipes the host database and writes a fresh, deterministic dataset.
+ * Refuses to run when NODE_ENV is production.
+ */
 import mongoose from 'mongoose';
 import { loadConfig } from '../config.js';
 import { DEFAULT_SEED, generateDataset } from './generate.js';

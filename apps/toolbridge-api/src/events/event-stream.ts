@@ -1,3 +1,8 @@
+/**
+ * Run events, part 3 of 3: the READER side, GET /runs/:id/events as Server-Sent Events (SSE).
+ * SSE is one long HTTP response the server keeps writing to; browsers reconnect on their own and
+ * send Last-Event-ID, so the stream can pick up exactly where it stopped.
+ */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { RunEvent } from '@toolbridge/run-events';

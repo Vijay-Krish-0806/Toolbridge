@@ -76,4 +76,5 @@ export function buildAgentGraph(checkpointer?: BaseCheckpointSaver) {
     .compile(checkpointer ? { checkpointer } : {});
 }
 
+/** The compiled graph's type, read from the builder (LangGraph's own type is long and generic). */
 export type AgentGraph = ReturnType<typeof buildAgentGraph>;

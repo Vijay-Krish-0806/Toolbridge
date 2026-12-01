@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for coupons. Each route's roles and docs are in its @Endpoint (see app.module.ts).
+ */
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../auth/auth.decorators.js';
@@ -7,8 +10,10 @@ import { CouponCommandsService } from './coupon-commands.service.js';
 import { CouponDto, CouponPage, CreateCouponDto, ListCouponsQuery } from './coupons.dto.js';
 import { CouponsService } from './coupons.service.js';
 
+/** Who may read coupons (only the owner may create or deactivate them). */
 const COUPON_ROLES: Role[] = ['owner', 'support'];
 
+/** Routes under /coupons. */
 @ApiTags('coupons')
 @Controller('coupons')
 export class CouponsController {

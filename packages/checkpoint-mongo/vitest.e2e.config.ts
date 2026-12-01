@@ -1,5 +1,3 @@
-import { defineConfig } from 'vitest/config';
-
 /**
  * Conformance tests against the Docker MongoDB (CI: the infra job).
  * `globals: true` is required by @langchain/langgraph-checkpoint-validation, which calls
@@ -7,6 +5,8 @@ import { defineConfig } from 'vitest/config';
  * The excluded test checks an optional optimisation (store only changed channel values) that
  * LangGraph's own MemorySaver does not do either; see ADR 0030.
  */
+import { defineConfig } from 'vitest/config';
+
 export default defineConfig({
   test: {
     include: ['test/**/*.e2e.test.ts'],

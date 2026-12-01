@@ -18,6 +18,7 @@ import { resolve } from 'node:path';
 import { decide, parsePolicy } from '@toolbridge/policy';
 import { compileTools, loadSpec, normalize, parseOverrides } from '@toolbridge/spec-compiler';
 
+/** The repo's specs/ folder (spec, overrides and policy files). */
 const SPECS = resolve(import.meta.dirname, '../../../../specs');
 /** The host's roles. "any signed-in staff role" in a description means all of them. */
 const HOST_ROLES = ['owner', 'support', 'warehouse'];

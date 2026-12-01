@@ -19,13 +19,17 @@ import { parseOverrides } from './tools/overrides.js';
  */
 export const COMPILER_VERSION = '2.4.0';
 
+/** Inputs to compileSpec besides the spec itself. */
 export interface CompileSpecOptions {
   /** The overrides file's parsed JSON (validated here). Omit for none. */
   overrides?: unknown;
+  /** Where to look up and store results. Omit to always compile (no cache). */
   cache?: CompileCache;
+  /** Passed to the loader (URL timeout). */
   load?: LoadOptions;
 }
 
+/** A compiled spec, plus whether it was served from the cache. */
 export interface CompileSpecResult extends CompiledSpec {
   /** True when the result came from the cache (no validation, no compile). */
   cached: boolean;

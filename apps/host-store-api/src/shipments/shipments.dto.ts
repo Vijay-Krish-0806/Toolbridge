@@ -1,3 +1,6 @@
+/**
+ * Shipment request and response shapes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsMongoId, IsOptional } from 'class-validator';
 import { PageOf, PageQuery, ToBoolean } from '../common/query.js';
@@ -8,6 +11,7 @@ import {
   type ShipmentStatus,
 } from '../domain/shipment.schema.js';
 
+/** Query string of GET /shipments: optional filters plus page and limit (all checked by the ValidationPipe). */
 export class ListShipmentsQuery extends PageQuery {
   @ApiPropertyOptional({ enum: SHIPMENT_STATUSES, description: 'Only shipments in this status.' })
   @IsOptional()
@@ -34,6 +38,7 @@ export class ListShipmentsQuery extends PageQuery {
   delayed?: boolean;
 }
 
+/** Response shape: one shipment. Used only for Swagger docs (the service returns the stored document). */
 export class ShipmentDto {
   @ApiProperty({ example: '6ac62630060000000000000a' })
   _id!: string;
@@ -60,8 +65,10 @@ export class ShipmentDto {
   deliveredAt!: string | null;
 }
 
+/** Response shape for Swagger: one page of shipments ({ items, page, limit, total }). */
 export class ShipmentPage extends PageOf(ShipmentDto) {}
 
+/** POST /shipments body: which order and which carrier. */
 export class CreateShipmentDto {
   @ApiProperty({ description: 'Id of a paid order to ship.' })
   @IsMongoId()

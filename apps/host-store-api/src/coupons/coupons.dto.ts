@@ -1,8 +1,12 @@
+/**
+ * Coupon request and response shapes (validated with class-validator, documented for Swagger).
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, Matches, Min } from 'class-validator';
 import { PageOf, PageQuery, ToBoolean } from '../common/query.js';
 import { COUPON_KINDS, type CouponKind } from '../domain/coupon.schema.js';
 
+/** Query string of GET /coupons: optional filters plus page and limit (all checked by the ValidationPipe). */
 export class ListCouponsQuery extends PageQuery {
   @ApiPropertyOptional({
     description: 'true = switched on by staff. Expiry is separate.',
@@ -19,6 +23,7 @@ export class ListCouponsQuery extends PageQuery {
   kind?: CouponKind;
 }
 
+/** Response shape: one coupon, with its computed `usable` flag. Used only for Swagger docs (the service returns the stored document). */
 export class CouponDto {
   @ApiProperty({ example: '64a4c8800400000000000001' })
   _id!: string;
@@ -56,8 +61,10 @@ export class CouponDto {
   createdAt!: string;
 }
 
+/** Response shape for Swagger: one page of coupons ({ items, page, limit, total }). */
 export class CouponPage extends PageOf(CouponDto) {}
 
+/** POST /coupons body. */
 export class CreateCouponDto {
   @ApiProperty({ description: '3 to 20 capital letters or digits.', example: 'WINTER15' })
   @Matches(/^[A-Z0-9]{3,20}$/)

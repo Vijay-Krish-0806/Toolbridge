@@ -35,6 +35,7 @@ export interface IndexScope {
   toolNames?: string[];
 }
 
+/** One tool's vector in the `tool_vectors` collection, scoped to a tenant and a spec. */
 interface ToolVector {
   tenantId: string;
   specId: string;
@@ -48,6 +49,7 @@ interface ToolVector {
   updatedAt: Date;
 }
 
+/** What a reindex did, counted per tool. Shows that unchanged tools cost nothing to reindex. */
 export interface ReindexSummary {
   total: number;
   /** Text unchanged since the last reindex: nothing to do. */
@@ -60,6 +62,7 @@ export interface ReindexSummary {
   removed: number;
 }
 
+/** One tool found by a search. */
 export interface ToolMatch {
   toolName: string;
   /**
@@ -80,6 +83,8 @@ export type SearchMode = 'vector' | 'keyword' | 'hybrid';
 /** Results each side contributes before hybrid fusion: enough depth for RRF to work with. */
 const FUSION_DEPTH = 20;
 
+// The two Atlas Search indexes. Filtering on `toolName` inside the index lets a search return only
+// tools the person may use (RBAC applied before ranking, not after).
 const VECTOR_INDEX: VectorIndexSpec = {
   name: 'tool_vectors_vector',
   filterPaths: ['tenantId', 'specId', 'toolName'],
@@ -90,6 +95,10 @@ const TEXT_INDEX = {
   filterPaths: ['tenantId', 'specId', 'toolName'],
 };
 
+/**
+ * The searchable index of a spec's tools: `reindex` keeps vectors in step with the compiled tools
+ * (embedding only changed text), `search` finds the tools closest to a request.
+ */
 export class ToolIndex {
   private readonly vectors: Collection<ToolVector>;
   private readonly cache: EmbeddingCache;

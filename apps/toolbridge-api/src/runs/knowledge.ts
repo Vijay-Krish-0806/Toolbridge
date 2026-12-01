@@ -1,3 +1,7 @@
+/**
+ * Connects the platform's knowledge index (packages/retrieval) to agent-core's `knowledge_search`
+ * tool, per tenant and spec.
+ */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createKnowledgeTool, type Tool, ToolExecutionError } from '@toolbridge/agent-core';
 import type { KnowledgeIndex, KnowledgeScope } from '@toolbridge/retrieval';

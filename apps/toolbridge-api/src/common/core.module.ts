@@ -1,12 +1,23 @@
+/**
+ * The bottom layer of the platform's Nest modules, plus the INJECTION TOKENS used across the app.
+ *
+ * Why Symbols as tokens: Nest normally finds a provider by its class. A plain value (the config
+ * object) or an interface (KeyProvider) has no class at run time, so it is registered under a
+ * unique Symbol and injected with `@Inject(TOKEN)`.
+ */
 import { Global, Module, type DynamicModule } from '@nestjs/common';
 import { SafeHttpClient } from '@toolbridge/agent-core';
 
 import type { PlatformConfig } from '../config.js';
 import { LocalKeyProvider } from '../crypto/key-provider.js';
 
+/** The validated PlatformConfig. */
 export const PLATFORM_CONFIG = Symbol('PLATFORM_CONFIG');
+/** The SSRF-safe HTTP client for every outbound call. */
 export const OUTBOUND_HTTP = Symbol('OUTBOUND_HTTP');
+/** The master-key holder for envelope encryption (ADR 0020). */
 export const KEY_PROVIDER = Symbol('KEY_PROVIDER');
+/** The tool index: tool vectors per tenant and spec (ADR 0021). */
 export const TOOL_INDEX = Symbol('TOOL_INDEX');
 /** The knowledge index: policy passages per tenant and API (ADR 0054). */
 export const KNOWLEDGE_INDEX = Symbol('KNOWLEDGE_INDEX');

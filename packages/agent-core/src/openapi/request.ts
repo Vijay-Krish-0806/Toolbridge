@@ -6,8 +6,10 @@ import type { Binding, ToolDefinition } from '@toolbridge/spec-compiler';
 
 import { ToolExecutionError } from '../tools/errors.js';
 
+/** A tool call's validated arguments, flat: `{ number: 'ORD-10042', reason: '...' }`. */
 export type Args = Record<string, unknown>;
 
+/** A ready-to-send request (input of SafeHttpClient.send). */
 export interface HttpRequest {
   method: string;
   url: URL;

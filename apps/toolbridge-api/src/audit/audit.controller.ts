@@ -1,3 +1,7 @@
+/**
+ * HTTP: GET /audit, the tenant's audit log (read-only). Controllers stay thin: they read the
+ * validated query and the caller, and pass both to a service.
+ */
 import { Controller, Get, Query } from '@nestjs/common';
 
 import { CurrentCaller, type Caller } from '../auth/auth.decorators.js';
@@ -9,6 +13,7 @@ import { AuditLog } from './audit-log.js';
 export class AuditController {
   constructor(private readonly audit: AuditLog) {}
 
+  /** GET /audit: filtered rows, newest first, 50 by default. */
   @Get()
   list(@CurrentCaller() caller: Caller, @Query() query: AuditQueryDto) {
     const { runId, toolName, userId, approvalId, safety, from, to } = query;

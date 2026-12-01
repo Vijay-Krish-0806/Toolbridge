@@ -1,13 +1,22 @@
+/**
+ * Phase 1's hand-written HTTP client for the host store API: logs in once with a staff account,
+ * keeps the token, and turns HTTP failures into ToolExecutionErrors the executor understands.
+ * Phase 2 replaced it with generic generated tools (openapi/); the chat CLI still uses it as a
+ * fallback when no spec is given, which keeps a simple, readable baseline.
+ */
 import { ToolExecutionError } from '../tools/errors.js';
 
+/** Where the host API is and which staff account the tools act as. */
 export interface HostApiOptions {
   baseUrl: string;
   email: string;
   password: string;
 }
 
+/** A query-string value; `undefined` means "leave this parameter out". */
 type QueryValue = string | number | boolean | undefined;
 
+/** Optional parts of one request. */
 interface RequestOptions {
   query?: Record<string, QueryValue>;
   body?: unknown;

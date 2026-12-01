@@ -1,3 +1,8 @@
+/**
+ * A spec's connection to the tenant's API (Step 2.6): the base URL and how to authenticate.
+ * Secrets are stored with ENVELOPE ENCRYPTION (crypto/envelope.ts, ADR 0020) and decrypted only
+ * when a tool call needs them; `authFor` turns a stored connection into an agent-core AuthProvider.
+ */
 import {
   ConflictException,
   Inject,

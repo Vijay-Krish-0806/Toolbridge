@@ -1,3 +1,6 @@
+/**
+ * Shipment reads: list with filters, by id, by tracking number.
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type QueryFilter } from 'mongoose';
@@ -7,6 +10,7 @@ import { MODEL } from '../domain/models.js';
 import type { Shipment } from '../domain/shipment.schema.js';
 import type { ListShipmentsQuery } from './shipments.dto.js';
 
+/** Shipment reads. */
 @Injectable()
 export class ShipmentsService {
   constructor(
@@ -14,6 +18,7 @@ export class ShipmentsService {
     private readonly clock: Clock,
   ) {}
 
+  /** A page of shipments, filtered by the query (for example only delayed ones). */
   list(query: ListShipmentsQuery): Promise<Page<Shipment>> {
     const filter: QueryFilter<Shipment> = {};
     if (query.status) filter.status = query.status;
@@ -32,12 +37,14 @@ export class ShipmentsService {
     return paginate(this.shipments, filter, { shippedAt: -1 }, query);
   }
 
+  /** One shipment by database id, or 404. */
   async getById(id: Types.ObjectId): Promise<Shipment> {
     const shipment = await this.shipments.findById(id).lean().exec();
     if (!shipment) throw new NotFoundException(`No shipment with id ${id.toHexString()}.`);
     return shipment;
   }
 
+  /** One shipment by tracking number, or 404. */
   async getByTracking(trackingNumber: string): Promise<Shipment> {
     const shipment = await this.shipments
       .findOne({ trackingNumber: trackingNumber.toUpperCase() })

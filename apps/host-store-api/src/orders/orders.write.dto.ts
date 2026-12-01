@@ -1,3 +1,6 @@
+/**
+ * Order WRITE shapes: create, cancel and update notes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -16,6 +19,7 @@ import {
 } from 'class-validator';
 import { WAREHOUSES, type Warehouse } from '../domain/inventory.schema.js';
 
+/** One requested line: a SKU and a quantity (the price is looked up, never sent). */
 export class OrderLineDto {
   @ApiProperty({ description: 'Product SKU. Find it with GET /products.', example: 'SKU-0042' })
   @IsString()
@@ -29,6 +33,7 @@ export class OrderLineDto {
   quantity!: number;
 }
 
+/** POST /orders body. */
 export class CreateOrderDto {
   @ApiProperty({ description: 'Customer id. Find it with GET /customers?search=.' })
   @IsMongoId()
@@ -76,6 +81,7 @@ export class CreateOrderDto {
   notes?: string;
 }
 
+/** POST /orders/:id/cancel body: the reason is required and stored. */
 export class CancelOrderDto {
   @ApiProperty({
     description: 'Why the order is cancelled.',
@@ -87,6 +93,7 @@ export class CancelOrderDto {
   reason!: string;
 }
 
+/** PATCH /orders/:id/notes body: replaces the notes text. */
 export class UpdateOrderNotesDto {
   @ApiProperty({
     description: 'Replaces the current notes. Empty string clears them.',

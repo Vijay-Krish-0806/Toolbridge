@@ -1,3 +1,6 @@
+/**
+ * Validated body for minting a session token.
+ */
 import { IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
 
 import { MAX_SESSION_SECONDS } from './sessions.service.js';

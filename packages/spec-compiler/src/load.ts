@@ -7,8 +7,10 @@
 import SwaggerParser from '@apidevtools/swagger-parser';
 import type { OpenAPI, OpenAPIV3, OpenAPIV3_1 } from 'openapi-types';
 
+/** A validated OpenAPI 3.0 or 3.1 document (types from the `openapi-types` package). */
 export type OpenApi3Document = OpenAPIV3.Document | OpenAPIV3_1.Document;
 
+/** Options for reading a spec. */
 export interface LoadOptions {
   /** How long to wait for a URL to respond. Default 15 s. */
   timeoutMs?: number;

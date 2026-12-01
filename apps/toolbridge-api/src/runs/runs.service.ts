@@ -1,3 +1,7 @@
+/**
+ * The API side of agent runs: check the monthly budget, create the run record, queue the leg.
+ * (The per-minute run rate is checked earlier, in RunsController.)
+ */
 import { randomUUID } from 'node:crypto';
 
 import {
@@ -258,10 +262,12 @@ export class RunsService {
     return run;
   }
 
+  /** This tenant's runs, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private runs(tenantId: Types.ObjectId): TenantScoped<Run> {
     return new TenantScoped(mongooseCollection(this.runModel), tenantId);
   }
 
+  /** This tenant's approval cards, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private approvals(tenantId: Types.ObjectId): TenantScoped<Approval> {
     return new TenantScoped(mongooseCollection(this.approvalModel), tenantId);
   }

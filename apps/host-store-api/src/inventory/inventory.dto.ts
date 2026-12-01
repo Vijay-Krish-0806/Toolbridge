@@ -1,3 +1,6 @@
+/**
+ * Stock request and response shapes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
@@ -15,6 +18,7 @@ import {
 import { PageOf, PageQuery, ToBoolean } from '../common/query.js';
 import { WAREHOUSES, type Warehouse } from '../domain/inventory.schema.js';
 
+/** Query string of GET /inventory: optional filters plus page and limit (all checked by the ValidationPipe). */
 export class ListInventoryQuery extends PageQuery {
   @ApiPropertyOptional({ enum: WAREHOUSES, description: 'Only this warehouse.' })
   @IsOptional()
@@ -37,6 +41,7 @@ export class ListInventoryQuery extends PageQuery {
   lowStock?: boolean;
 }
 
+/** Response shape: one stock row, with computed `available`. Used only for Swagger docs (the service returns the stored document). */
 export class InventoryDto {
   @ApiProperty({ example: '6a1f0a800200000000000001' })
   _id!: string;
@@ -60,8 +65,10 @@ export class InventoryDto {
   reorderLevel!: number;
 }
 
+/** Response shape for Swagger: one page of stock rows ({ items, page, limit, total }). */
 export class InventoryPage extends PageOf(InventoryDto) {}
 
+/** Response shape: one product's stock in each warehouse. */
 export class ProductStockDto {
   @ApiProperty({ example: '6a1f0a800100000000000001' })
   productId!: string;
@@ -79,6 +86,7 @@ export class ProductStockDto {
   warehouses!: InventoryDto[];
 }
 
+/** POST /inventory/adjust body: add or remove on-hand units of one product in one warehouse, with a reason. */
 export class AdjustStockDto {
   @ApiProperty({ description: 'Product id.' })
   @IsMongoId()

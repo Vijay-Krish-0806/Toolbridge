@@ -1,3 +1,17 @@
+/**
+ * The tool executor: the ONE gate every tool call passes through, whichever engine, app or MCP
+ * client asked for it. Its order of checks is the security design, so it is worth reading slowly:
+ *
+ *   access (RBAC) -> tool exists -> JSON parses -> arguments match the schema -> credential
+ *     -> [read]  cache hit? -> circuit open? -> rate limit -> run (timeout + retries) -> store
+ *     -> [write] circuit open? -> rate limit -> idempotency key -> audit "started" (write-ahead)
+ *                -> invalidate cache -> run (retried only if keyed) -> invalidate cache
+ *   -> audit "finished" -> inspect result for injected instructions
+ *
+ * Everything optional (authorizer, audit, cache, breaker, ...) is passed in through
+ * ToolExecutorOptions, so tests and scripts can switch parts off. Errors become values
+ * (ToolResult with ok: false) that are sent back to the model, which can then fix its call.
+ */
 import { z } from 'zod';
 import type { Principal, ToolAuthorizer } from '../agent/access.js';
 import { isUntrusted } from '../agent/exposure.js';
@@ -39,6 +53,10 @@ export interface RetryEvent {
   delayMs: number;
 }
 
+/**
+ * Everything the executor can be given. Each optional part is a small port (an interface or a
+ * function), so the apps decide where it lives (MongoDB, Redis, memory) and agent-core does not.
+ */
 export interface ToolExecutorOptions {
   /** Time limit for one attempt. */
   timeoutMs?: number;
@@ -175,6 +193,9 @@ export class ToolExecutor {
    * `signal` lets the caller cancel (for example an MCP client cancelling a request): the running
    * attempt is aborted, the result is a 'cancelled' error, and nothing is retried.
    * With an auditor, the call is recorded around all of this (see `audited`).
+   * One deliberate exception to "always returns": an UNEXPECTED error from `credentialFor` (for
+   * example the database is down) is thrown. The leg then fails and the queue retries it later,
+   * which beats telling the model "internal error"; nothing was sent and no write was started.
    */
   async run(call: ToolCall, options: RunOptions = {}): Promise<ToolResult> {
     if (!this.audit) return this.inspected(call, await this.attempt(call, options));
@@ -382,6 +403,7 @@ export class ToolExecutor {
     }
   }
 
+  /** The result for a call stopped by the open circuit, telling the model when to try again. */
   private circuitOpen(): ToolResult {
     const seconds = Math.ceil((this.breaker?.retryAfterMs() ?? 0) / 1000);
     return fail(

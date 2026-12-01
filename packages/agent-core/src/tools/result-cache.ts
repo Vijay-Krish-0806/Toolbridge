@@ -26,6 +26,7 @@ export interface CacheableCall {
 export type CacheLookup =
   { hit: true; content: string } | { hit: false; store: (content: string) => Promise<void> };
 
+/** The cache port the executor talks to (the platform's Redis adapter implements it). */
 export interface ToolResultCache {
   /** undefined: this call is not cached at all (for example, the tenant left the cache off). */
   lookup(call: CacheableCall): Promise<CacheLookup | undefined>;

@@ -20,8 +20,13 @@ export interface CircuitBreakerOptions {
   now?: () => number;
 }
 
+/** The three states in the diagram above. */
 export type CircuitState = 'closed' | 'open' | 'half_open';
 
+/**
+ * One breaker, kept IN MEMORY (per process). The state is derived from the clock on each call
+ * (`state()`), so there is no timer to clean up.
+ */
 export class CircuitBreaker {
   private readonly threshold: number;
   private readonly openMs: number;
@@ -30,6 +35,7 @@ export class CircuitBreaker {
   private openedAt: number | undefined;
   private probing = false;
 
+  /** Starts closed. Defaults: open after 5 failures in a row, stay open 30 s. */
   constructor(options: CircuitBreakerOptions = {}) {
     this.threshold = options.failureThreshold ?? 5;
     this.openMs = options.openMs ?? 30_000;

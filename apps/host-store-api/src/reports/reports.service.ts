@@ -1,3 +1,7 @@
+/**
+ * Reports computed with MongoDB AGGREGATION pipelines, so totals are summed by the database
+ * instead of by paging through every order (and the agent is told to use these for totals).
+ */
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -7,14 +11,17 @@ import type { Order } from '../domain/order.schema.js';
 import type { Refund } from '../domain/refund.schema.js';
 import type { RefundSummaryDto, ReportRangeQuery, SalesSummaryDto } from './reports.dto.js';
 
+/** The report period when none is given: the last 30 days. */
 const DEFAULT_PERIOD_DAYS = 30;
 
+/** One aggregation group: a key (status or reason), a count and a sum. */
 interface Bucket {
   key: string;
   count: number;
   amountCents: number;
 }
 
+/** Sales and refund reports. */
 @Injectable()
 export class ReportsService {
   constructor(
@@ -23,6 +30,7 @@ export class ReportsService {
     private readonly clock: Clock,
   ) {}
 
+  /** Order counts and gross, discount and net totals for the period, cancelled orders apart. */
   async sales(query: ReportRangeQuery): Promise<SalesSummaryDto> {
     const { from, to } = this.period(query);
     // One aggregation pass: group every order in the period into "cancelled" or "kept".
@@ -56,6 +64,7 @@ export class ReportsService {
     };
   }
 
+  /** Refund counts and amounts for the period, by status and by reason. */
   async refundSummary(query: ReportRangeQuery): Promise<RefundSummaryDto> {
     const { from, to } = this.period(query);
     const bucketsBy = (field: 'status' | 'reason') => ({
@@ -89,6 +98,7 @@ export class ReportsService {
     };
   }
 
+  /** The query's from/to, or the default period ending now (API clock). */
   private period(query: ReportRangeQuery): { from: Date; to: Date } {
     const to = query.to ? new Date(query.to) : this.clock.now();
     const from = query.from

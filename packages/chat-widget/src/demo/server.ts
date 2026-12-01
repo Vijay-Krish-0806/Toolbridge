@@ -11,9 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 import { hostLogin, mintSession } from './host-session.js';
 
+/** The demo page's port (one of the tenant's allowed origins, see setup.ts). */
 const PORT = 3001;
 const demoPage = fileURLToPath(new URL('../../demo/index.html', import.meta.url));
 const distDir = fileURLToPath(new URL('../', import.meta.url));
+/** The roles the demo lets you sign in as. */
 const USERS = ['owner', 'support', 'warehouse'] as const;
 
 if (!process.env.TOOLBRIDGE_API_KEY) {

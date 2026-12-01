@@ -1,3 +1,7 @@
+/**
+ * The tool registry: the set of tools one run may use, by name. The executor looks tools up here,
+ * and the "menu" sent to the model is built from it (often narrowed by the ToolSelector first).
+ */
 import { z } from 'zod';
 import type { ToolDefinition } from '../llm/types.js';
 import type { Tool } from './tool.js';

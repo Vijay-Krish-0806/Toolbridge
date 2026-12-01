@@ -1,3 +1,8 @@
+/**
+ * Direct tool calls: POST /specs/:specId/tools/:toolName/call with the tenant API key (no agent, no
+ * model). Same executor, SSRF-safe client, cache and audit as a run, but no user, so no RBAC role
+ * and no approval step.
+ */
 import { randomUUID } from 'node:crypto';
 
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';

@@ -1,3 +1,7 @@
+/**
+ * Session tokens for host users (ADR 0027, 0029, 0036): mint, verify and revoke. The token is a
+ * short-lived signed JWT (session-token.ts); a database row per token makes revocation possible.
+ */
 import { randomUUID } from 'node:crypto';
 
 import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
@@ -27,6 +31,7 @@ export interface SessionCaller {
   role: string;
 }
 
+/** What the host's backend asks a token for: which API, which user, which role, how long. */
 export interface MintInput {
   specId: string;
   userId: string;

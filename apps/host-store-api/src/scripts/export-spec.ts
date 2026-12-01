@@ -13,6 +13,7 @@ import { AppModule } from '../app.module.js';
 import { createOpenApiDocument } from '../bootstrap.js';
 import { loadConfig } from '../config.js';
 
+/** Where the spec is written: specs/host-store.json, the file ToolBridge compiles. */
 const OUTPUT = new URL('../../../../specs/host-store.json', import.meta.url);
 
 const app = await NestFactory.create(AppModule.register(loadConfig(), { lazyDatabase: true }), {

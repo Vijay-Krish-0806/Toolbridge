@@ -13,6 +13,7 @@ import { OpenAICompatibleProvider } from '../llm/openai-compatible.js';
 import type { ChatMessage } from '../llm/types.js';
 import { DEFAULT_MAX_RESULT_CHARS, truncateResult } from '../tools/executor.js';
 
+/** The few fields of an orders page this lab reads. */
 interface OrderPage {
   items: { number: string; totalCents: number }[];
 }

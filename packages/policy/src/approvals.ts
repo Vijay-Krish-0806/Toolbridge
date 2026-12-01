@@ -46,6 +46,10 @@ export interface BatchApproval {
   calls: CallApproval[];
 }
 
+/**
+ * Levels as numbers so they can be compared: a higher number is stricter. A lookup table keeps the
+ * order in one place instead of spreading `if (a === 'high' || ...)` chains around.
+ */
 const STRICTNESS: Record<ApprovalLevel, number> = { none: 0, required: 1, high: 2 };
 
 /**

@@ -13,6 +13,7 @@ import type { SafeHttpClient } from './http-client.js';
 import { type Args, buildRequest, selectVariant } from './request.js';
 import { shapeResult } from './shaping.js';
 
+/** What the generated tools need to reach one API: where it is, how to log in, which client. */
 export interface OpenApiToolsOptions {
   /** Where the API lives, for example http://127.0.0.1:3000 or https://api.example.com/v1. */
   baseUrl: string | URL;
@@ -28,6 +29,7 @@ export interface OpenApiToolsOptions {
   idempotencyHeader?: string;
 }
 
+/** The parameter type of `z.fromJSONSchema`, read from the function (zod does not export it by name). */
 type JsonSchemaInput = Parameters<typeof z.fromJSONSchema>[0];
 
 /**

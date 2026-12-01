@@ -27,7 +27,9 @@ import { SafeHttpClient } from '../openapi/http-client.js';
 import { type ToolExecutorOptions, type ToolResult, ToolExecutor } from '../tools/executor.js';
 import { ToolRegistry } from '../tools/registry.js';
 
+/** The repo's specs/ folder. */
 const SPECS = resolve(import.meta.dirname, '../../../../specs');
+// Script-wide counters and the clients to close at the end.
 let failures = 0;
 let callCount = 0;
 const clients: SafeHttpClient[] = [];
@@ -41,6 +43,7 @@ async function compileHostTools(): Promise<{ model: ApiModel; tools: ToolDefinit
   return { model, tools: compileTools(model, overrides).tools };
 }
 
+/** One check's wiring: which API, which credentials, and executor options. */
 interface Setup {
   baseUrl: string;
   auth?: AuthProvider;

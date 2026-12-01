@@ -30,6 +30,7 @@ import {
 } from '@langchain/langgraph-checkpoint';
 import { Binary, type Collection, type Db, type Filter } from 'mongodb';
 
+/** One saved checkpoint in the `checkpoints` collection. Snake_case names match LangGraph's saver. */
 interface CheckpointDoc {
   thread_id: string;
   checkpoint_ns: string;
@@ -43,6 +44,11 @@ interface CheckpointDoc {
   metadata_search: CheckpointMetadata;
 }
 
+/**
+ * One pending write in `checkpoint_writes`: a value a task wrote to one channel (state field)
+ * before its step finished. `idx` orders writes within a task; special channels (errors,
+ * interrupts) get fixed slots from LangGraph's WRITES_IDX_MAP so a re-save overwrites them.
+ */
 interface WriteDoc {
   thread_id: string;
   checkpoint_ns: string;
@@ -55,6 +61,7 @@ interface WriteDoc {
   value: Binary;
 }
 
+/** Where MongoSaver keeps its data. */
 export interface MongoSaverOptions {
   /** The database to keep checkpoints in (the caller owns the client and its lifetime). */
   db: Db;
@@ -63,6 +70,11 @@ export interface MongoSaverOptions {
   writesCollection?: string;
 }
 
+/**
+ * The checkpointer. It EXTENDS LangGraph's abstract BaseCheckpointSaver (the Template Method
+ * pattern): LangGraph calls getTuple / list / put / putWrites / deleteThread, and this class
+ * only decides how those map to MongoDB documents.
+ */
 export class MongoSaver extends BaseCheckpointSaver {
   private readonly checkpoints: Collection<CheckpointDoc>;
   private readonly writes: Collection<WriteDoc>;

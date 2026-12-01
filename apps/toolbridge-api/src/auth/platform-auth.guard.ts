@@ -1,3 +1,8 @@
+/**
+ * The platform's single authentication GUARD. In Nest, a guard runs before a route handler and
+ * returns true (go on) or throws (stop with 401/403). This one is registered as APP_GUARD in
+ * app.module.ts, so it runs for every route: SECURE BY DEFAULT, a route is open only if it says so.
+ */
 import {
   ForbiddenException,
   Inject,

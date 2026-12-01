@@ -18,12 +18,14 @@ import { BlockList, isIP, type LookupFunction } from 'node:net';
 import { ToolExecutionError } from '../tools/errors.js';
 import type { HttpRequest } from './request.js';
 
+/** A finished response, with the whole body read as text (capped at maxResponseBytes). */
 export interface HttpResponse {
   status: number;
   headers: http.IncomingHttpHeaders;
   text: string;
 }
 
+/** Client settings. Safe by default: no private host is allowed unless listed. */
 export interface SafeHttpClientOptions {
   /** Host names allowed to resolve to private addresses, for example ['127.0.0.1', 'localhost']. */
   allowPrivateHosts?: string[];
@@ -60,6 +62,7 @@ function createBlockList(): BlockList {
   return list;
 }
 
+/** Built once at module load and shared: the ranges never change while the process runs. */
 const BLOCKED = createBlockList();
 
 /** Raised inside the DNS lookup when an address is refused, so the request fails before connecting. */
@@ -109,6 +112,10 @@ const checkedLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
+/**
+ * The SSRF-safe client. Two checks cover both ways a host can be given: an IP literal is checked
+ * in `send` (Node skips DNS for literals), and a name is checked inside DNS lookup.
+ */
 export class SafeHttpClient {
   private readonly allowPrivate: Set<string>;
   private readonly maxResponseBytes: number;

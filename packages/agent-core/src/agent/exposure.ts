@@ -13,7 +13,9 @@ import type { ToolCall } from '../llm/types.js';
 import type { ToolResult } from '../tools/executor.js';
 import type { Tool } from '../tools/tool.js';
 
+/** The levels, mildest first; the array index gives the order used by worseExposure. */
 export const EXPOSURES = ['none', 'seen', 'flagged'] as const;
+/** `'none' | 'seen' | 'flagged'`. */
 export type Exposure = (typeof EXPOSURES)[number];
 
 /** A call whose result looked like instructions: which one, and the kinds found. Never the text. */

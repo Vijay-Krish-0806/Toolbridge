@@ -1,3 +1,6 @@
+/**
+ * Product request and response shapes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -16,8 +19,10 @@ import {
 } from 'class-validator';
 import { PageOf, PageQuery, ToBoolean } from '../common/query.js';
 
+/** The catalog's categories (the seed uses the same ones). */
 export const PRODUCT_CATEGORIES = ['electronics', 'home', 'outdoor', 'apparel', 'fitness'] as const;
 
+/** Query string of GET /products: optional filters plus page and limit (all checked by the ValidationPipe). */
 export class ListProductsQuery extends PageQuery {
   @ApiPropertyOptional({ enum: PRODUCT_CATEGORIES, description: 'Only this category.' })
   @IsOptional()
@@ -54,6 +59,7 @@ export class ListProductsQuery extends PageQuery {
   search?: string;
 }
 
+/** Response shape: one product. Used only for Swagger docs (the service returns the stored document). */
 export class ProductDto {
   @ApiProperty({ example: '6a1f0a800100000000000001' })
   _id!: string;
@@ -80,8 +86,10 @@ export class ProductDto {
   createdAt!: string;
 }
 
+/** Response shape for Swagger: one page of products ({ items, page, limit, total }). */
 export class ProductPage extends PageOf(ProductDto) {}
 
+/** POST /products body. */
 export class CreateProductDto {
   @ApiProperty({ description: 'Unique SKU: "SKU-" and at least four digits.', example: 'SKU-0500' })
   @Matches(/^SKU-\d{4,}$/i)
@@ -108,6 +116,7 @@ export class CreateProductDto {
   priceCents!: number;
 }
 
+/** PATCH /products/:id body: only the fields to change. */
 export class UpdateProductDto {
   @ApiPropertyOptional({ example: 'Travel Mug XL' })
   @IsOptional()
@@ -134,6 +143,7 @@ export class UpdateProductDto {
   active?: boolean;
 }
 
+/** Bulk price change body: which products, by how much, and whether it is only a dry run. */
 export class BulkPriceUpdateDto {
   @ApiPropertyOptional({
     enum: PRODUCT_CATEGORIES,
@@ -184,6 +194,7 @@ export class BulkPriceUpdateDto {
   dryRun: boolean = true;
 }
 
+/** Response shape: one product's old and new price. */
 export class PriceChangeDto {
   @ApiProperty({ example: 'SKU-0001' })
   sku!: string;
@@ -198,6 +209,7 @@ export class PriceChangeDto {
   newPriceCents!: number;
 }
 
+/** Bulk price change reply: how many changed, and a preview of the changes. */
 export class BulkPriceUpdateResultDto {
   @ApiProperty({ description: 'true = nothing was changed; this is a preview.' })
   dryRun!: boolean;

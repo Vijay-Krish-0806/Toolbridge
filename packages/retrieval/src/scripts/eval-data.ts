@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import { compileSpec, type ToolDefinition } from '@toolbridge/spec-compiler';
 import { z } from 'zod';
 
+/** The repo root (four folders up from this file), so paths below work from any working directory. */
 export const root = resolve(import.meta.dirname, '../../../..');
 
 /** Where each dataset's spec comes from, and the core set the policy always adds. */
@@ -21,6 +22,7 @@ export const SPECS: Record<string, { spec: string; overrides?: string; core: str
   github: { spec: '.cache/public-specs/api.github.com.2026-03-10.json', core: [] },
 };
 
+/** The labelled tool-search datasets: each question lists the tools a good search must return. */
 export const TOOL_DATASETS = ['evals/retrieval/host-store.json', 'evals/retrieval/github.json'];
 
 const dataset = z.object({
@@ -35,6 +37,10 @@ const dataset = z.object({
   ),
   offTopic: z.array(z.string()),
 });
+/**
+ * One labelled question. `expect` is a list of GROUPS: every group must be found, and any one tool
+ * in a group counts (for example [['orders_get'], ['refunds_request']]).
+ */
 export type Query = z.infer<typeof dataset>['queries'][number];
 
 /**

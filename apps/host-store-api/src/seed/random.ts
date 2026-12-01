@@ -14,6 +14,7 @@ export interface Rng {
   shuffle<T>(items: readonly T[]): T[];
 }
 
+/** A seeded generator: the same seed always gives the same sequence. */
 export function createRng(seed: number): Rng {
   let state = seed >>> 0;
 

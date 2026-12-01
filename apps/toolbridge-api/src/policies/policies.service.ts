@@ -1,3 +1,6 @@
+/**
+ * Stores and loads each spec's role policy (packages/policy decides with it).
+ */
 import { createHash } from 'node:crypto';
 
 import {
@@ -140,6 +143,7 @@ export class PoliciesService {
     return { policy: parsePolicy(JSON.parse(latest.document)), version: latest.version };
   }
 
+  /** The highest policy version of a spec, or undefined when none was uploaded. */
   private async latest(
     tenantId: Types.ObjectId,
     specId: Types.ObjectId,
@@ -148,6 +152,7 @@ export class PoliciesService {
     return row;
   }
 
+  /** This tenant's policy versions, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private scoped(tenantId: Types.ObjectId): TenantScoped<PolicyVersion> {
     return new TenantScoped(mongooseCollection(this.model), tenantId);
   }
@@ -183,6 +188,7 @@ export function coverageWarnings(policy: Policy, tools: string[], specVersion: n
   return warnings;
 }
 
+/** Stored row -> what callers see (the policy body is left out). */
 function versionView(row: PolicyVersion): PolicyVersionView {
   return {
     version: row.version,

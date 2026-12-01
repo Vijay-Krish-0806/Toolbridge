@@ -1,3 +1,7 @@
+/**
+ * Route /orders/:number. `[number]` in the folder name is a DYNAMIC SEGMENT: Next passes it in
+ * `params`.
+ */
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
@@ -5,6 +9,7 @@ import { StatusPill } from '../../../components/status-pill';
 import { requestRefund } from '../../../lib/actions';
 import { currentStaff, HostError, hostFetch, money, type Order } from '../../../lib/host';
 
+/** Refund reasons for the form (the host API's REFUND_REASONS; it validates them again). */
 const REASONS = ['damaged', 'not_as_described', 'late_delivery', 'changed_mind', 'other'];
 
 /** One order, and the refund button (the host decides whether this user may refund). */

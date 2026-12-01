@@ -130,6 +130,7 @@ function readReasoning(delta: object): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined;
 }
 
+/** A tool call still being assembled from stream chunks (arguments grow piece by piece). */
 interface PartialToolCall {
   id: string;
   name: string;

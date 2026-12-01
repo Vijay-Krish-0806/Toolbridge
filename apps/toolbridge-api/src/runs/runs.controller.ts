@@ -1,3 +1,7 @@
+/**
+ * HTTP routes for agent runs and approvals: start a run, read it, stream its events, cancel it,
+ * and list/decide approval cards. Session tokens only (a run always acts for one host user).
+ */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import {
@@ -67,6 +71,7 @@ export class RunsController {
     });
   }
 
+  /** GET /runs/:runId: the run's status and answer (only the user's own runs). */
   @Get(':runId')
   get(@CurrentSession() session: SessionCaller, @Param('runId') runId: string) {
     return this.runs.get(session.tenantId, runId, session.userId);
@@ -115,6 +120,7 @@ export class RunsController {
 export class ApprovalsController {
   constructor(private readonly approvals: ApprovalsService) {}
 
+  /** GET /approvals: the cards this user may see (see ApprovalsService for who sees what). */
   @Get()
   list(@CurrentSession() session: SessionCaller, @Query() query: ListApprovalsQuery) {
     return this.approvals.list(session, query.status);
@@ -131,6 +137,7 @@ export class ApprovalsController {
     return this.approvals.decide(session, approvalId, 'approved', dto.reason);
   }
 
+  /** POST /approvals/:approvalId/reject: none of the card's calls run; the model is told why. */
   @Post(':approvalId/reject')
   @HttpCode(202)
   reject(

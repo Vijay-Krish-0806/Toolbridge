@@ -1,3 +1,6 @@
+/**
+ * Stock reads, with a computed `available` (onHand - reserved).
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type QueryFilter } from 'mongoose';
@@ -7,13 +10,16 @@ import { MODEL } from '../domain/models.js';
 import type { Product } from '../domain/product.schema.js';
 import type { ListInventoryQuery } from './inventory.dto.js';
 
+/** A stock row plus its computed available units. */
 type StockRow = Inventory & { available: number };
 
+/** Adds `available` (onHand - reserved): what can still be sold. */
 const withAvailable = (row: Inventory): StockRow => ({
   ...row,
   available: row.onHand - row.reserved,
 });
 
+/** Stock reads. */
 @Injectable()
 export class InventoryService {
   constructor(
@@ -21,6 +27,7 @@ export class InventoryService {
     @InjectModel(MODEL.Product.name) private readonly products: Model<Product>,
   ) {}
 
+  /** A page of stock rows, filtered by the query. */
   async list(query: ListInventoryQuery): Promise<Page<StockRow>> {
     const filter: QueryFilter<Inventory> = {};
     if (query.warehouse) filter.warehouse = query.warehouse;
@@ -34,6 +41,7 @@ export class InventoryService {
     return { ...page, items: page.items.map(withAvailable) };
   }
 
+  /** One product's stock in every warehouse. */
   async forProduct(productId: Types.ObjectId) {
     const product = await this.products.findById(productId).lean().exec();
     if (!product) throw new NotFoundException(`No product with id ${productId.toHexString()}.`);

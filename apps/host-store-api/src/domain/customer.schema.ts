@@ -1,8 +1,14 @@
+/**
+ * Mongoose schema: customers (shoppers; they do not log in to this API).
+ */
 import { Schema, type Types } from 'mongoose';
 
+/** The allowed values (customer loyalty tiers). One runtime array feeds the schema's `enum`, the DTO validators and Swagger. */
 export const CUSTOMER_TIERS = ['standard', 'gold'] as const;
+/** The same values as a TypeScript union, derived from the array so the two cannot drift. */
 export type CustomerTier = (typeof CUSTOMER_TIERS)[number];
 
+/** A postal address (embedded in the customer, not its own collection). */
 export interface Address {
   line1: string;
   city: string;
@@ -10,6 +16,7 @@ export interface Address {
   country: string;
 }
 
+/** A shopper. */
 export interface Customer {
   _id: Types.ObjectId;
   name: string;
@@ -32,6 +39,7 @@ const addressSchema = new Schema<Address>(
   { _id: false },
 );
 
+/** The Mongoose schema for customers: field types, required fields and enums, checked on every write. */
 export const customerSchema = new Schema<Customer>(
   {
     name: { type: String, required: true },

@@ -1,3 +1,6 @@
+/**
+ * Refund request and response shapes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -18,6 +21,7 @@ import {
   type RefundStatus,
 } from '../domain/refund.schema.js';
 
+/** Query string of GET /refunds: optional filters plus page and limit (all checked by the ValidationPipe). */
 export class ListRefundsQuery extends DateRangePageQuery {
   @ApiPropertyOptional({ enum: REFUND_STATUSES, description: 'Only refunds in this status.' })
   @IsOptional()
@@ -45,6 +49,7 @@ export class ListRefundsQuery extends DateRangePageQuery {
   minAmountCents?: number;
 }
 
+/** Response shape: one refund. Used only for Swagger docs (the service returns the stored document). */
 export class RefundDto {
   @ApiProperty({ example: '6ad1ef200700000000000001' })
   _id!: string;
@@ -80,8 +85,10 @@ export class RefundDto {
   decisionNote!: string | null;
 }
 
+/** Response shape for Swagger: one page of refunds ({ items, page, limit, total }). */
 export class RefundPage extends PageOf(RefundDto) {}
 
+/** POST /refunds body: which order, how much (cents), and why. */
 export class RequestRefundDto {
   @ApiProperty({ description: 'Id of a shipped or delivered order.' })
   @IsMongoId()
@@ -100,6 +107,7 @@ export class RequestRefundDto {
   reason!: RefundReason;
 }
 
+/** Approve body: an optional note. */
 export class ApproveRefundDto {
   @ApiPropertyOptional({ maxLength: 500, example: 'Photo of the damage received.' })
   @IsOptional()
@@ -108,6 +116,7 @@ export class ApproveRefundDto {
   note?: string;
 }
 
+/** Reject body: the note (reason) is required. */
 export class RejectRefundDto {
   @ApiProperty({
     description: 'Why the refund is rejected.',

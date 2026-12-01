@@ -1,3 +1,6 @@
+/**
+ * Registers the login route and the two global guards, in order: AuthGuard, then RolesGuard.
+ */
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';

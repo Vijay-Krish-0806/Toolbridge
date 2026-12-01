@@ -12,10 +12,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** The ToolBridge platform API and the host store API the demo connects. */
 const API = process.env.TOOLBRIDGE_API_URL ?? 'http://127.0.0.1:4000';
 const HOST_API = 'http://localhost:3000';
 /** The demo host pages (this package's demo server, and apps/host-store-web in Step 7.0 b). */
 const ORIGINS = ['http://localhost:3001', 'http://127.0.0.1:3001'];
+/** A path relative to the repo root. */
 const repo = (path: string) => fileURLToPath(new URL(`../../../../${path}`, import.meta.url));
 /** Where the key is written (git-ignored: the root .gitignore has `.env.*`). */
 const ENV_FILES = [repo('packages/chat-widget/.env.local'), repo('apps/host-store-web/.env.local')];
@@ -49,6 +51,7 @@ async function existingKey(): Promise<string | undefined> {
   return response.ok ? key : undefined;
 }
 
+/** Reads and parses a JSON file in the repo (spec, overrides, policy). */
 const readJson = (path: string): unknown => JSON.parse(readFileSync(repo(path), 'utf8'));
 
 let key = await existingKey();

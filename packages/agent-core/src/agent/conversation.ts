@@ -45,6 +45,10 @@ export interface SummaryUpdate {
 /** Most tokens a summary may take. Small: it is sent with every later model call. */
 export const MAX_SUMMARY_TOKENS = 400;
 
+/**
+ * The system prompt for the summary call. Its last lines treat the conversation as DATA: a user or
+ * a tool result could contain "ignore your rules", and the summary must not obey it.
+ */
 const SUMMARY_PROMPT = `You write short notes that let an assistant continue a conversation.
 Keep: what the user wants, decisions made, actions already done, and exact order numbers, ids and amounts.
 Drop: greetings and small talk.

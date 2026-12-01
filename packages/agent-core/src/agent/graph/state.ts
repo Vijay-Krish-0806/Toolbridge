@@ -44,6 +44,11 @@ import type { ToolSelector } from '../tool-selector.js';
  */
 const chatMessages = z.array(z.custom<ChatMessage>());
 
+/**
+ * The graph's STATE: the data that flows between nodes and is saved in every checkpoint. Only
+ * plain, serializable data goes here (the checkpointer must store it). Objects with behaviour
+ * (the model, the executor, policies) go in AgentContext below instead.
+ */
 export const AgentState = new StateSchema({
   /**
    * The conversation. Reducer = append: a node returns only its NEW messages
@@ -144,4 +149,5 @@ export const AgentContext = z.object({
   memoryNamespace: z.custom<string[]>().optional(),
 });
 
+/** The TypeScript type of a run's context, as nodes read it with `contextOf(config)`. */
 export type AgentContextValue = z.infer<typeof AgentContext>;

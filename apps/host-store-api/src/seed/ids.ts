@@ -1,5 +1,9 @@
+/**
+ * Deterministic MongoDB ids for seed data.
+ */
 import { Types } from 'mongoose';
 
+/** One byte per record type, so ids of different types never collide. */
 const ENTITY_CODE = {
   product: 1,
   inventory: 2,
@@ -11,6 +15,7 @@ const ENTITY_CODE = {
   user: 8,
 } as const;
 
+/** The record types the seed makes ids for. */
 export type EntityKind = keyof typeof ENTITY_CODE;
 
 /**

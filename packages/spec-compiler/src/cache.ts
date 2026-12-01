@@ -26,6 +26,7 @@ export interface CompiledSpec {
   toolWarnings: ToolWarning[];
 }
 
+/** The cache port: anything that can get and set a CompiledSpec by key. */
 export interface CompileCache {
   /** The entry for this key, or undefined on a miss. */
   get(key: string): Promise<CompiledSpec | undefined>;
@@ -48,6 +49,7 @@ export class MemoryCache implements CompileCache {
   }
 }
 
+/** A SHA-256 in hex. Checked before building a file path, to block `../` path traversal. */
 const KEY_PATTERN = /^[a-f0-9]{64}$/;
 
 /** One JSON file per entry: `<dir>/<key>.json`. */

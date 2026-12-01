@@ -1,3 +1,6 @@
+/**
+ * Registers the idempotency interceptor globally.
+ */
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';

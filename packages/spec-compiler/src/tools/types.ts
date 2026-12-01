@@ -5,7 +5,12 @@
  */
 import type { HttpMethod, JsonSchema, ParameterLocation, SecurityRequirement } from '../model.js';
 
+/**
+ * Does calling the tool change data? `read` (GET/HEAD) is safe to retry and never needs approval;
+ * `write` is everything else. Retries, idempotency keys, approvals and the cache all branch on it.
+ */
 export type SafetyClass = 'read' | 'write';
+/** How much harm a wrong call could do. Set by the generator or by overrides; shown to people. */
 export type RiskLevel = 'low' | 'medium' | 'high';
 
 /** Where one tool argument goes in the HTTP request. `name` is the real parameter or body field name. */
@@ -33,6 +38,11 @@ export interface Binding {
   wholeBodyArg?: string;
 }
 
+/**
+ * One tool as the model sees it (name, description, argument schema), plus how to run it
+ * (`variants`). This is the central data type of the platform: compiled from a spec, stored,
+ * indexed for search, sent to the model, and executed over HTTP.
+ */
 export interface ToolDefinition {
   name: string;
   description: string;
@@ -46,17 +56,20 @@ export interface ToolDefinition {
   result?: ResultShape;
 }
 
+/** Which fields of a tool's result to keep, so the model reads less (and pays fewer tokens). */
 export interface ResultShape {
   /** Field names to keep; dot paths such as "order.number" reach into nested objects. */
   fields: string[];
 }
 
+/** A problem found while generating tools (a name clash, an unsupported body), reported not thrown. */
 export interface ToolWarning {
   /** Tool name or operation id the warning belongs to, if any. */
   subject?: string;
   message: string;
 }
 
+/** What compileTools() returns. */
 export interface CompileToolsResult {
   tools: ToolDefinition[];
   warnings: ToolWarning[];

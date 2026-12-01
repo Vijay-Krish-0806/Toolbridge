@@ -36,9 +36,12 @@ import { ToolRegistry } from '../tools/registry.js';
 import { createGeneratedTools } from './generated-tools.js';
 import { createKnowledge, KNOWLEDGE_SCOPE, PASSAGES_PER_SEARCH } from './knowledge-setup.js';
 
+/** A separate database for the eval, so it never mixes with app data. */
 const EVAL_DB = 'toolbridge_knowledge_eval';
 const root = resolve(import.meta.dirname, '../../../..');
+/** The labelled policy questions, plus questions the policies do NOT cover. */
 const DATASET = 'evals/knowledge/host-store.json';
+/** The k values hit@k is reported for. */
 const KS = [1, 3, 5] as const;
 
 const datasetSchema = z.object({
@@ -52,8 +55,10 @@ const datasetSchema = z.object({
   ),
   notCovered: z.array(z.string()),
 });
+/** One labelled question. */
 type Query = z.infer<typeof datasetSchema>['queries'][number];
 
+/** Retrieval only: where the right passages ranked for one question. */
 interface RetrievalRow {
   id: string;
   /** Rank (1-based) at which every expect group had a match, or undefined beyond top 5. */
@@ -62,6 +67,7 @@ interface RetrievalRow {
   topScore: number;
 }
 
+/** End to end: the agent answered one question; did it search, cite, and cite correctly? */
 interface AgentRow {
   id: string;
   question: string;
@@ -86,6 +92,7 @@ const coversGroups = (expect: string[][], ids: string[]): boolean =>
 /** The first 12 hex characters of a sha256, enough to tell versions apart in a report. */
 const hash = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 12);
 
+/** (3, 4) -> '75.0%'; '-' when there is nothing to divide by. */
 const pct = (n: number, of: number): string => (of === 0 ? '-' : `${((100 * n) / of).toFixed(1)}%`);
 
 /**

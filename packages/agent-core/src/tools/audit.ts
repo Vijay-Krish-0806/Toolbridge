@@ -49,6 +49,10 @@ export interface AuditOutcome {
   flags: string[];
 }
 
+/**
+ * The audit PORT. The platform implements it with an append-only MongoDB collection (ADR 0032);
+ * the executor only calls these two methods.
+ */
 export interface ToolAuditor {
   /**
    * Before a write runs. Throwing refuses the write: `WriteAlreadyStartedError` gives

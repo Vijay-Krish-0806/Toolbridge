@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef } from 'react';
 
+/** The <toolbridge-chat> element plus the getToken hook the widget calls. */
 type ChatElement = HTMLElement & {
   getToken?: () => Promise<{ token: string; expiresAt: string }>;
 };

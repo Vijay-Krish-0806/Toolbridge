@@ -1,3 +1,6 @@
+/**
+ * Script `pnpm db:hash`: proves the seed is deterministic.
+ */
 import mongoose from 'mongoose';
 import { loadConfig } from '../config.js';
 

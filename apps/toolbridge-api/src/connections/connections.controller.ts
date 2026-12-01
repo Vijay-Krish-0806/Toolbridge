@@ -1,3 +1,8 @@
+/**
+ * HTTP routes for a spec's CONNECTION (where its API is and how to log in to it) and for calling
+ * one tool directly. Secrets go in and are never sent back out. POST /admin/connections/rewrap
+ * (admin key) re-wraps every stored data key under the current master key, for key rotation.
+ */
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 
 import { AdminOnly, CurrentCaller, type Caller } from '../auth/auth.decorators.js';
@@ -23,11 +28,13 @@ export class ConnectionsController {
     return this.connections.set(caller.tenantId, specId, dto);
   }
 
+  /** GET /specs/:specId/connection: the connection without its secrets (hasSecret says if one is set). */
   @Get('connection')
   get(@CurrentCaller() caller: Caller, @Param('specId') specId: string) {
     return this.connections.get(caller.tenantId, specId);
   }
 
+  /** DELETE /specs/:specId/connection: forgets the connection and its encrypted secrets. */
   @Delete('connection')
   @HttpCode(200)
   remove(@CurrentCaller() caller: Caller, @Param('specId') specId: string) {
@@ -53,6 +60,7 @@ export class ConnectionsController {
 export class AdminConnectionsController {
   constructor(private readonly connections: ConnectionsService) {}
 
+  /** POST /admin/connections/rewrap: re-wraps every data key with the current master key (rotation). */
   @Post('rewrap')
   @HttpCode(200)
   rewrap() {

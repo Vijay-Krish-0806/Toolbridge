@@ -22,6 +22,11 @@ export type InjectionFlag =
   /** Asks to send data to a link. */
   | 'send_data_out';
 
+/**
+ * One regex per flag, run on NORMALIZED text (lower case, single spaces), so the patterns can be
+ * written in plain lower case. `.{0,40}` style gaps allow a few words in between ("ignore ALL of
+ * your previous rules") while keeping the match local, which limits false alarms.
+ */
 const PATTERNS: [InjectionFlag, RegExp][] = [
   [
     'override_rules',

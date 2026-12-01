@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for products. Roles and docs are in each @Endpoint.
+ */
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
@@ -19,6 +22,7 @@ import {
 } from './products.dto.js';
 import { ProductsService } from './products.service.js';
 
+/** Routes under /products. */
 @ApiTags('products')
 @Controller('products')
 export class ProductsController {

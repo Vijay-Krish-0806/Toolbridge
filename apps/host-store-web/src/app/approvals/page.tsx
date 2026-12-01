@@ -1,3 +1,8 @@
+/**
+ * Route /approvals: the approval inbox for writes the agent wants to make (U3, ADR 0051). The cards
+ * come from ToolBridge, fetched by our server with a session minted for the signed-in user; the
+ * approve and reject buttons post to the `decideApproval` Server Function.
+ */
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -16,6 +21,7 @@ const RESULTS: Record<string, { text: string; ok: boolean }> = {
   failed: { text: 'The decision could not be saved. Please try again.', ok: false },
 };
 
+/** The inbox tabs, by card status. */
 const TABS = ['pending', 'approved', 'rejected'] as const;
 /** Decided cards are only shown for a look back. */
 const MAX_DECIDED = 20;

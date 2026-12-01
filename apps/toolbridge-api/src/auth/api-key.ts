@@ -9,8 +9,10 @@
  */
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
+/** `tb_` + 16 hex (key id) + `_` + 43 base64url chars (32 bytes of secret). */
 const KEY_PATTERN = /^tb_([a-f0-9]{16})_([A-Za-z0-9_-]{43})$/;
 
+/** A freshly made key: the full token for the caller, and what the database keeps. */
 export interface NewApiKey {
   keyId: string;
   /** The full key, to show the caller exactly once. */

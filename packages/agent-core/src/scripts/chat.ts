@@ -56,10 +56,13 @@ const AGENT_DB = 'toolbridge_agent';
 const HOST_SCOPE = { tenantId: 'local', specId: 'host-store' };
 /** Always offered: most store conversations start by looking up an order (Step 3.2 baseline). */
 const HOST_CORE_TOOLS = ['orders_get'];
+// ANSI escape codes: print the model's "thinking" in grey, then switch back to normal colour.
 const GREY = '\x1b[90m';
 const RESET = '\x1b[0m';
 
+/** 1234 -> '1.2s'. */
 const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)}s`;
+/** Shortens long text for one-line log output. */
 const clip = (text: string, max = 140): string =>
   text.length > max ? `${text.slice(0, max)}...` : text;
 

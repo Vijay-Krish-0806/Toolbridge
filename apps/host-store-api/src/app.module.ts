@@ -1,3 +1,19 @@
+/**
+ * The root module of the host store API.
+ *
+ * Every feature folder (products, inventory, customers, orders, shipments, refunds, coupons,
+ * reports, forms) has the same shape:
+ *   <feature>.module.ts            wires the pieces and the Mongoose models it needs
+ *   <feature>.controller.ts        HTTP routes; `@Endpoint` sets roles AND the OpenAPI text
+ *   <feature>.service.ts           READS (lists with filters and paging, get by id)
+ *   <feature>-commands.service.ts  WRITES, each in a MongoDB transaction with an audit record
+ *   <feature>.dto.ts               validated input and documented output shapes
+ * Splitting reads from writes is a light form of CQRS (Command Query Responsibility
+ * Segregation): writes carry the transactions, rules and audit, reads stay simple.
+ *
+ * Cross-cutting pieces are global: AuthGuard + RolesGuard (auth/), the idempotency interceptor
+ * (idempotency/), the audit service (audit/) and the clock (common/).
+ */
 import { Module, type DynamicModule } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';

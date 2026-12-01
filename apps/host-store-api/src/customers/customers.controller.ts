@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for customers and a customer's orders. Roles and docs are in each @Endpoint.
+ */
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
@@ -23,6 +26,7 @@ import { CustomersService } from './customers.service.js';
 // Customer records hold personal data, so warehouse staff cannot read them.
 const CUSTOMER_ROLES: Role[] = ['owner', 'support'];
 
+/** Routes under /customers. */
 @ApiTags('customers')
 @Controller('customers')
 export class CustomersController {

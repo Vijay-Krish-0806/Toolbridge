@@ -1,3 +1,7 @@
+/**
+ * HTTP routes for a tenant's specs: register, add a version (which diffs it against the previous
+ * one), list, and enable or disable individual tools.
+ */
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 
 import { CurrentCaller, type Caller } from '../auth/auth.decorators.js';
@@ -18,11 +22,13 @@ export class SpecsController {
     return this.specs.register(caller.tenantId, dto.name, dto);
   }
 
+  /** GET /specs: the calling tenant's specs. */
   @Get()
   list(@CurrentCaller() caller: Caller) {
     return this.specs.list(caller.tenantId);
   }
 
+  /** GET /specs/:specId: one spec (404 if it belongs to another tenant). */
   @Get(':specId')
   get(@CurrentCaller() caller: Caller, @Param('specId') specId: string) {
     return this.specs.get(caller.tenantId, specId);
@@ -38,6 +44,7 @@ export class SpecsController {
     return this.specs.addVersion(caller.tenantId, specId, dto);
   }
 
+  /** GET /specs/:specId/tools: every tool with its enabled flag, status, safety and risk. */
   @Get(':specId/tools')
   listTools(@CurrentCaller() caller: Caller, @Param('specId') specId: string) {
     return this.specs.listTools(caller.tenantId, specId);

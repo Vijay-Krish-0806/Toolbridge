@@ -11,12 +11,14 @@ import { OllamaEmbeddingProvider } from './embedding/ollama.js';
 import { KnowledgeIndex } from './knowledge/knowledge-index.js';
 import { ToolIndex } from './tool-index.js';
 
+/** Where the index lives and which embedding model fills it. */
 export interface ConnectOptions {
   mongoUri: string;
   dbName: string;
   embedding: EmbeddingConfig;
 }
 
+/** An opened index plus the function that closes its MongoDB connection when the script ends. */
 type Connected<T> = Promise<{ index: T; close: () => Promise<void> }>;
 
 /**

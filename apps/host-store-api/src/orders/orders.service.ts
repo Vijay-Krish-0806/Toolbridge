@@ -1,3 +1,6 @@
+/**
+ * Order reads: list with filters, by id, by number, a customer's orders, and delayed orders.
+ */
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type QueryFilter } from 'mongoose';
@@ -8,8 +11,10 @@ import type { Order } from '../domain/order.schema.js';
 import type { Shipment } from '../domain/shipment.schema.js';
 import type { ListOrdersQuery } from './orders.dto.js';
 
+/** Milliseconds in a day. */
 const DAY_MS = 86_400_000;
 
+/** Order reads. */
 @Injectable()
 export class OrdersService {
   constructor(
@@ -18,6 +23,7 @@ export class OrdersService {
     private readonly clock: Clock,
   ) {}
 
+  /** A page of orders, newest first, filtered by the query. */
   list(query: ListOrdersQuery): Promise<Page<Order>> {
     const filter: QueryFilter<Order> = {};
     if (query.status) filter.status = query.status;
@@ -29,16 +35,19 @@ export class OrdersService {
     return paginate(this.orders, filter, { placedAt: -1 }, query);
   }
 
+  /** A page of one customer's orders, newest first. */
   forCustomer(customerId: Types.ObjectId, query: PageQuery): Promise<Page<Order>> {
     return paginate(this.orders, { customerId }, { placedAt: -1 }, query);
   }
 
+  /** One order by database id, or 404. */
   async getById(id: Types.ObjectId): Promise<Order> {
     const order = await this.orders.findById(id).lean().exec();
     if (!order) throw new NotFoundException(`No order with id ${id.toHexString()}.`);
     return order;
   }
 
+  /** One order by its number (for example ORD-10042, any case), or 404. */
   async getByNumber(number: string): Promise<Order> {
     const order = await this.orders.findOne({ number: number.toUpperCase() }).lean().exec();
     if (!order) throw new NotFoundException(`No order with number ${number}.`);

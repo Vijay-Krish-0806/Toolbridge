@@ -11,6 +11,7 @@
  */
 import { z } from 'zod';
 
+/** Which Ollama server and chat model to ask. */
 export interface OllamaJsonOptions {
   /** Ollama's root URL, without /v1, for example http://127.0.0.1:11434. */
   baseUrl: string;
@@ -18,8 +19,10 @@ export interface OllamaJsonOptions {
   timeoutMs?: number;
 }
 
+/** The part of Ollama's /api/chat reply we read: the answer text (which is JSON we asked for). */
 const chatResponse = z.object({ message: z.object({ content: z.string() }) });
 
+/** A tiny client: send a prompt plus a JSON schema, get back an object that matches the schema. */
 export class OllamaJson {
   private readonly url: string;
 

@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for stock levels. Roles and docs are in each @Endpoint.
+ */
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
@@ -15,6 +18,7 @@ import {
 } from './inventory.dto.js';
 import { InventoryService } from './inventory.service.js';
 
+/** Routes under /inventory. */
 @ApiTags('inventory')
 @Controller('inventory')
 export class InventoryController {

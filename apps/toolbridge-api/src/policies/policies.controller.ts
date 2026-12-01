@@ -1,3 +1,6 @@
+/**
+ * HTTP: upload and read a spec's role policy (RBAC and approval rules). Versions are kept.
+ */
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 
 import { CurrentCaller, type Caller } from '../auth/auth.decorators.js';
@@ -15,11 +18,13 @@ export class PoliciesController {
     return this.policies.set(caller.tenantId, caller.keyId, specId, dto.policy);
   }
 
+  /** GET /specs/:specId/policy: the policy in force, and whether it is older than the spec; 404 when none was uploaded (runs then use DENY_ALL). */
   @Get()
   current(@CurrentCaller() caller: Caller, @Param('specId') specId: string) {
     return this.policies.current(caller.tenantId, specId);
   }
 
+  /** GET /specs/:specId/policy/versions: the history, newest first, without bodies. */
   @Get('versions')
   versions(@CurrentCaller() caller: Caller, @Param('specId') specId: string) {
     return this.policies.versions(caller.tenantId, specId);

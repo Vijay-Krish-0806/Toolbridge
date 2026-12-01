@@ -1,3 +1,7 @@
+/**
+ * App-wide HTTP settings and the OpenAPI document builder, shared by main.ts, the spec export
+ * script and the e2e tests, so all three behave identically.
+ */
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 

@@ -1,3 +1,6 @@
+/**
+ * The host store's environment variables, checked once at startup with Zod (fail fast).
+ */
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -14,6 +17,7 @@ const envSchema = z.object({
   HOST_CLOCK_NOW: z.iso.datetime().optional(),
 });
 
+/** The checked configuration, derived from the schema. */
 export type HostConfig = z.infer<typeof envSchema>;
 
 /** Validates environment variables once at startup, so a bad config fails fast with a clear message. */

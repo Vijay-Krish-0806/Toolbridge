@@ -1,3 +1,7 @@
+/**
+ * Multi-turn chat memory for runs (Step 4.7, ADR 0044): which earlier runs belong to the same
+ * conversation, and the rolling summary of its oldest turns.
+ */
 import { randomUUID } from 'node:crypto';
 
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -132,10 +136,12 @@ export class ConversationsService {
     await this.conversations(tenantId).updateOne({ _id: run.conversationId }, { exposure });
   }
 
+  /** This tenant's conversations, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private conversations(tenantId: Types.ObjectId): TenantScoped<Conversation> {
     return new TenantScoped(mongooseCollection(this.model), tenantId);
   }
 
+  /** This tenant's runs, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private runs(tenantId: Types.ObjectId): TenantScoped<Run> {
     return new TenantScoped(mongooseCollection(this.runModel), tenantId);
   }

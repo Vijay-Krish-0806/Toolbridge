@@ -1,3 +1,8 @@
+/**
+ * Approval cards for paused runs (Step 4.3, U3): list, approve, reject (the requester rejecting
+ * their own card is a withdrawal). Deciding a card
+ * queues a `resume` leg; the worker continues the run from its checkpoint.
+ */
 import {
   ConflictException,
   ForbiddenException,
@@ -169,6 +174,7 @@ export class ApprovalsService {
     return card;
   }
 
+  /** This tenant's approval cards, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private scoped(tenantId: Types.ObjectId): TenantScoped<Approval> {
     return new TenantScoped(mongooseCollection(this.model), tenantId);
   }

@@ -1,3 +1,6 @@
+/**
+ * HTTP: GET /usage, the tenant's token use and cost per model and day.
+ */
 import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
 
 import { CurrentCaller, type Caller } from '../auth/auth.decorators.js';

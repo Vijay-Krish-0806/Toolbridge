@@ -16,6 +16,7 @@ import type { RiskLevel, SafetyClass } from '@toolbridge/spec-compiler';
 
 import type { EncryptedSecret } from '../crypto/envelope.js';
 
+/** A customer of the platform (one company with its own APIs, users and keys). */
 export interface Tenant {
   _id: Types.ObjectId;
   name: string;
@@ -48,8 +49,10 @@ export interface ApiKey {
   revokedAt: Date | null;
 }
 
+/** How a spec arrives: uploaded as JSON, or fetched from a URL (through the SSRF-safe client). */
 export type SpecSourceKind = 'upload' | 'url';
 
+/** One API a tenant connected. Its content lives in versions (SpecVersion). */
 export interface Spec {
   _id: Types.ObjectId;
   tenantId: Types.ObjectId;
@@ -68,6 +71,7 @@ export interface VersionDiff {
   breaking: boolean;
 }
 
+/** One uploaded version of a spec, pointing at its compiled result by content hash. */
 export interface SpecVersion {
   _id: Types.ObjectId;
   tenantId: Types.ObjectId;
@@ -89,6 +93,7 @@ export interface SpecVersion {
  */
 export type ToolStatus = 'active' | 'needs_review' | 'removed';
 
+/** The tenant's switch for one tool of a spec (enabled or not), plus its review status. */
 export interface ToolSetting {
   _id: Types.ObjectId;
   tenantId: Types.ObjectId;
@@ -101,6 +106,7 @@ export interface ToolSetting {
   updatedAt: Date;
 }
 
+/** How the platform authenticates to a tenant's API (see SetConnectionDto for each kind). */
 export type AuthKind = 'none' | 'static' | 'login';
 
 /**

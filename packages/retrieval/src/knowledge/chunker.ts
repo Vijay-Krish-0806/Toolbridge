@@ -20,7 +20,9 @@ export interface KnowledgeChunk {
   text: string;
 }
 
+/** A Markdown ATX heading: group 1 is the `#`s (its level), group 2 the heading text. */
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
+/** The start or end of a code block. A `#` line inside a code block is not a heading. */
 const FENCE = /^\s*(```|~~~)/;
 
 /**
@@ -61,6 +63,7 @@ export function buildChunkText(chunk: KnowledgeChunk): string {
   return `${chunk.headingPath.join(' > ')}\n\n${chunk.text}`;
 }
 
+/** A section while splitting: the headings above it and its raw lines. */
 interface Section {
   path: string[];
   lines: string[];

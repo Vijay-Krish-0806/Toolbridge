@@ -17,6 +17,7 @@ import {
 
 import { root } from './dataset.js';
 
+/** The compiled host API, its tools and its role policy. */
 export interface StoreTools {
   model: ApiModel;
   tools: ToolDefinition[];

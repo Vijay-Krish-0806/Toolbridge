@@ -21,8 +21,10 @@ import { loadEmbeddingConfig } from '../config.js';
 import { OllamaEmbeddingProvider } from '../embedding/ollama.js';
 import { type IndexScope, type ReindexSummary, ToolIndex } from '../tool-index.js';
 
+// A throwaway database and fake tenant, so the check never touches real data.
 const CHECK_DB = 'toolbridge_retrieval_check';
 const SCOPE: IndexScope = { tenantId: 'check-tenant', specId: 'host-store' };
+/** Sample requests whose top results are printed for a human to eyeball. */
 const QUERIES = [
   'refund a damaged order',
   'which orders are late?',

@@ -1,9 +1,13 @@
+/**
+ * HTTP routes for reports (sales and refunds over a period).
+ */
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Endpoint } from '../common/endpoint.decorator.js';
 import { RefundSummaryDto, ReportRangeQuery, SalesSummaryDto } from './reports.dto.js';
 import { ReportsService } from './reports.service.js';
 
+/** Routes under /reports. */
 @ApiTags('reports')
 @Controller('reports')
 export class ReportsController {

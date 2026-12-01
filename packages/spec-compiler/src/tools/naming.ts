@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto';
 
 import type { Operation } from '../model.js';
 
+/** The longest tool name we produce (the OpenAI limit). */
 export const MAX_TOOL_NAME_LENGTH = 64;
+/** What a valid tool name looks like; also used to check names written in the overrides file. */
 export const TOOL_NAME_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
 
 /**

@@ -1,3 +1,6 @@
+/**
+ * The Redis adapter of agent-core's ToolResultCache port (cache-aside with a version per API).
+ */
 import { Inject, Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import type { ToolResultCache } from '@toolbridge/agent-core';
 import { contentHash, sha256 } from '@toolbridge/spec-compiler';
@@ -97,6 +100,7 @@ export class ToolCache implements OnApplicationShutdown {
     };
   }
 
+  /** Closes the Redis connection when the process stops (Nest shutdown hook). */
   onApplicationShutdown(): void {
     this.redis.disconnect();
   }

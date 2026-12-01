@@ -1,3 +1,4 @@
+/** Tailwind classes per order status; unknown statuses fall back to grey. */
 const COLORS: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-800',
   paid: 'bg-sky-50 text-sky-800',

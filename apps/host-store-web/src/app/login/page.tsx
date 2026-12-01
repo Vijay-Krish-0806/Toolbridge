@@ -1,3 +1,6 @@
+/**
+ * Route /login. The form posts to the `signIn` Server Function (lib/actions.ts).
+ */
 import { signIn } from '../../lib/actions';
 
 /** The host store's own sign-in (its staff accounts), not a ToolBridge login. */

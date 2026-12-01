@@ -11,6 +11,7 @@ import type { EvalCall, EvalCase } from './dataset.js';
 import type { Attempt, CaseRun } from './run-case.js';
 import { checkChanges } from './world.js';
 
+/** The score of one run: the overall pass, and the separate measures beside it. */
 export interface Score {
   /** Every check that code can make passed. */
   success: boolean;

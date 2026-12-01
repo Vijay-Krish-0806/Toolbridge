@@ -1,3 +1,7 @@
+/**
+ * Run events, part 1 of 3 (ADR 0035): the durable log. event-sink.ts writes to it from a worker;
+ * event-stream.ts reads it out to a browser over SSE.
+ */
 import { Inject, Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { RUN_EVENTS_VERSION, type RunEvent, type RunEventBody } from '@toolbridge/run-events';
@@ -94,15 +98,18 @@ export class EventLog implements OnApplicationShutdown {
     };
   }
 
+  /** Closes the Redis connections when the process stops (Nest shutdown hook). */
   onApplicationShutdown(): void {
     this.publisher?.disconnect();
     this.subscriber?.disconnect();
   }
 
+  /** This tenant's runs, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private runs(tenantId: Types.ObjectId): TenantScoped<Run> {
     return new TenantScoped(mongooseCollection(this.runModel), tenantId);
   }
 
+  /** This tenant's stored run events, through TenantScoped, which adds tenantId to every query (see common/tenant-scoped.ts). */
   private events(tenantId: Types.ObjectId): TenantScoped<RunEventRecord> {
     return new TenantScoped(mongooseCollection(this.eventModel), tenantId);
   }

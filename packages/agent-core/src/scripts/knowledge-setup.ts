@@ -22,6 +22,7 @@ export const KNOWLEDGE_SCOPE: KnowledgeScope = { tenantId: 'local', source: 'hos
 /** Passages per search: enough for a question that touches two sections, small enough to read. */
 export const PASSAGES_PER_SEARCH = 4;
 
+/** The host store's policy documents (Markdown), the source of the knowledge index. */
 const KNOWLEDGE_DIR = resolve(import.meta.dirname, '../../../../knowledge/host-store');
 
 /**

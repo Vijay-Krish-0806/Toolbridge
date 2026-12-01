@@ -18,6 +18,10 @@ import type {
   SecurityScheme,
 } from './model.js';
 
+/**
+ * The keys of a path item that are operations. A path item also has keys that are NOT operations
+ * (`parameters`, `summary`, `servers`), so we look up these names instead of looping over all keys.
+ */
 const HTTP_METHODS: readonly HttpMethod[] = [
   'get',
   'put',
@@ -105,6 +109,8 @@ function normalizeOperation(
   }
 
   const requestBody = normalizeRequestBody(op.requestBody, id, warnings);
+  // `...(x !== undefined && { x })` adds the key only when there is a value (spreading `false`
+  // adds nothing). Absent keys keep the IR, its snapshots and its hash free of `undefined` noise.
   return {
     id,
     ...(op.operationId !== undefined && { operationId: op.operationId }),

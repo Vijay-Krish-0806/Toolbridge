@@ -1,6 +1,10 @@
+/**
+ * Report query and response shapes.
+ */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsISO8601, IsOptional } from 'class-validator';
 
+/** Query string of the report routes: an optional period (default: the last 30 days). */
 export class ReportRangeQuery {
   @ApiPropertyOptional({
     description: 'Start of the period (inclusive), ISO 8601. Default: 30 days before now.',
@@ -19,6 +23,7 @@ export class ReportRangeQuery {
   to?: string;
 }
 
+/** Sales report reply: order counts and gross, discount and net totals in cents. */
 export class SalesSummaryDto {
   @ApiProperty({ format: 'date-time' })
   from!: string;
@@ -48,6 +53,7 @@ export class SalesSummaryDto {
   averageOrderCents!: number;
 }
 
+/** One group of the refund report (by status or by reason): count and amount. */
 class RefundBucketDto {
   @ApiProperty({ description: 'The status or reason this bucket groups.', example: 'completed' })
   key!: string;
@@ -59,6 +65,7 @@ class RefundBucketDto {
   amountCents!: number;
 }
 
+/** Refund report reply: totals, grouped by status and by reason. */
 export class RefundSummaryDto {
   @ApiProperty({ format: 'date-time' })
   from!: string;

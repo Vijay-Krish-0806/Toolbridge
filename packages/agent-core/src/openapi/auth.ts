@@ -10,6 +10,7 @@ import { ToolExecutionError } from '../tools/errors.js';
 import type { SafeHttpClient } from './http-client.js';
 import type { HttpRequest } from './request.js';
 
+/** The credentials port: where a tool gets the secret for each security scheme. */
 export interface AuthProvider {
   /**
    * The secret for one security scheme: a token, an API key, or "user:password" for basic auth.
@@ -101,6 +102,7 @@ export class StaticCredentials implements AuthProvider {
   }
 }
 
+/** How TokenLogin logs in to get a bearer token (POST credentials, read the token field). */
 export interface TokenLoginOptions {
   client: SafeHttpClient;
   /** Full login URL, for example http://127.0.0.1:3000/auth/login. */

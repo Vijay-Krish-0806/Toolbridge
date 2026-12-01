@@ -22,6 +22,7 @@ export interface SelectOptions {
   allowed?: string[];
 }
 
+/** The port itself. */
 export interface ToolSelector {
   /**
    * Picks tools for one request text.

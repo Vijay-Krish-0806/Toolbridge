@@ -1,3 +1,7 @@
+/**
+ * Run events, part 2 of 3: the WRITER side, used by the worker during a leg. It translates
+ * agent-core's internal events into the public schema of packages/run-events.
+ */
 import { Logger } from '@nestjs/common';
 import type { AgentEvent } from '@toolbridge/agent-core';
 import type { RunEventBody } from '@toolbridge/run-events';
@@ -77,6 +81,7 @@ export class EventSink {
     await this.chain;
   }
 
+  /** Writes the text collected so far as one text_delta event (nothing if there is none). */
   private flushText(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
@@ -86,6 +91,7 @@ export class EventSink {
     this.enqueue({ type: 'text_delta', data: { text } });
   }
 
+  /** Adds one write to the promise chain, so events are stored one at a time, in order. */
   private enqueue(body: RunEventBody): void {
     this.chain = this.chain.then(async () => {
       try {

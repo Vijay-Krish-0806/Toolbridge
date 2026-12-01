@@ -1,3 +1,6 @@
+/**
+ * HTTP routes for orders. Roles and docs are in each @Endpoint (see app.module.ts).
+ */
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
@@ -13,8 +16,10 @@ import { DelayedOrderPage, ListOrdersQuery, OrderDto, OrderPage } from './orders
 import { OrdersService } from './orders.service.js';
 import { CancelOrderDto, CreateOrderDto, UpdateOrderNotesDto } from './orders.write.dto.js';
 
+/** Who may create, cancel and change orders. */
 const ORDER_WRITE_ROLES: Role[] = ['owner', 'support'];
 
+/** Routes under /orders. */
 @ApiTags('orders')
 @Controller('orders')
 export class OrdersController {

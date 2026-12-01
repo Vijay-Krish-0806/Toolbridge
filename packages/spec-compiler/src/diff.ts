@@ -13,22 +13,27 @@ import { resolveSchema } from './tools/result.js';
 /** Schemas are compared this many levels deep; deeper differences are not reported. */
 const MAX_DEPTH = 6;
 
+/** One difference inside an operation, for example 'query parameter "tenant" added as required'. */
 export interface Change {
   breaking: boolean;
   message: string;
 }
 
+/** Enough to name an operation in a report: its id and HTTP identity. */
 export interface OperationRef {
   id: string;
   method: string;
   path: string;
 }
 
+/** An operation present in both versions, with everything that changed in it. */
 export interface OperationChange extends OperationRef {
+  /** True if any of its changes is breaking. */
   breaking: boolean;
   changes: Change[];
 }
 
+/** The full comparison report between two API versions. */
 export interface SpecDiff {
   added: OperationRef[];
   removed: OperationRef[];
@@ -37,6 +42,7 @@ export interface SpecDiff {
   breaking: boolean;
 }
 
+/** The IR's map of cyclic `$ref` targets, used to look inside refs while comparing. */
 type Refs = Record<string, JsonSchema>;
 /** Which way data flows: request fields are sent by our tools, response fields are read by them. */
 type Direction = 'request' | 'response';

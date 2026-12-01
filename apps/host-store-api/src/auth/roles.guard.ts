@@ -1,3 +1,6 @@
+/**
+ * Guard 2 of 2: AUTHORIZATION, "are you allowed?", by role (owner, support, warehouse).
+ */
 import {
   ForbiddenException,
   Injectable,
@@ -16,6 +19,7 @@ import { Roles, type AuthedRequest } from './auth.decorators.js';
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
+  /** No @Roles on the route -> any signed-in role; otherwise the role must be listed, else 403. */
   canActivate(context: ExecutionContext): boolean {
     // Read by key with an explicit type: the value is undefined on routes without @Roles.
     const allowed = this.reflector.getAllAndOverride<Role[] | undefined>(Roles.KEY, [
