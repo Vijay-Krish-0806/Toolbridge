@@ -1,3 +1,6 @@
+/**
+ * Stock writes: adjust on-hand stock (never below what is reserved), with an audit record.
+ */
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type Connection } from 'mongoose';
@@ -6,7 +9,9 @@ import type { AuthUser } from '../auth/auth.decorators.js';
 import type { Inventory } from '../domain/inventory.schema.js';
 import { MODEL } from '../domain/models.js';
 import type { AdjustStockDto } from './inventory.dto.js';
+import { transaction } from '../common/transaction.js';
 
+/** Stock writes. */
 @Injectable()
 export class InventoryCommandsService {
   constructor(
@@ -17,7 +22,7 @@ export class InventoryCommandsService {
 
   /** Corrects a stock count. Refuses to drop on-hand below what open orders have reserved. */
   adjust(dto: AdjustStockDto, actor: AuthUser) {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const productId = new Types.ObjectId(dto.productId);
       const row = await this.inventory
         .findOneAndUpdate(

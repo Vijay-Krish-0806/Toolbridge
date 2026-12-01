@@ -1,3 +1,6 @@
+/**
+ * Shipment writes: ship a paid order (consumes its reserved stock) and mark a shipment delivered.
+ */
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type ClientSession, type Connection } from 'mongoose';
@@ -9,10 +12,14 @@ import type { Inventory } from '../domain/inventory.schema.js';
 import { MODEL } from '../domain/models.js';
 import type { Order } from '../domain/order.schema.js';
 import type { Carrier, Shipment } from '../domain/shipment.schema.js';
+import { transaction } from '../common/transaction.js';
 
+/** Days from shipping to the estimated delivery date. */
 const TRANSIT_DAYS = 5;
+/** Milliseconds in a day. */
 const DAY_MS = 86_400_000;
 
+/** Shipment writes. */
 @Injectable()
 export class ShipmentCommandsService {
   constructor(
@@ -26,7 +33,7 @@ export class ShipmentCommandsService {
 
   /** Ships a paid order: the order becomes shipped, and its reserved units leave the warehouse. */
   create(orderId: string, carrier: Carrier, actor: AuthUser): Promise<Shipment> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const id = new Types.ObjectId(orderId);
       const order = await this.orders
         .findOneAndUpdate(
@@ -89,8 +96,9 @@ export class ShipmentCommandsService {
     });
   }
 
+  /** in_transit -> delivered (conditional update), and the order becomes delivered too. */
   deliver(id: Types.ObjectId, actor: AuthUser): Promise<Shipment> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const shipment = await this.shipments
         .findOneAndUpdate(
           { _id: id, status: 'in_transit' },
@@ -127,6 +135,7 @@ export class ShipmentCommandsService {
     });
   }
 
+  /** The next TRK number after the highest one stored. */
   private async nextTrackingNumber(session: ClientSession): Promise<string> {
     const last = await this.shipments
       .findOne({}, { trackingNumber: 1 })

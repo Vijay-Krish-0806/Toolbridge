@@ -1,3 +1,6 @@
+/**
+ * Product writes: create, update, and bulk price changes (with a dry-run preview).
+ */
 import {
   BadRequestException,
   ConflictException,
@@ -19,9 +22,12 @@ import type {
   CreateProductDto,
   UpdateProductDto,
 } from './products.dto.js';
+import { transaction } from '../common/transaction.js';
 
+/** Most price changes listed in a bulk update's reply (the count is always complete). */
 const PREVIEW_LIMIT = 50;
 
+/** Product writes. */
 @Injectable()
 export class ProductCommandsService {
   constructor(
@@ -35,7 +41,7 @@ export class ProductCommandsService {
   /** Creates the product and an empty stock row in every warehouse. */
   async create(dto: CreateProductDto, actor: AuthUser): Promise<Product> {
     try {
-      return await this.connection.transaction(async (session) => {
+      return await transaction(this.connection, async (session) => {
         const [product] = await this.products.create(
           [
             {
@@ -74,12 +80,13 @@ export class ProductCommandsService {
     }
   }
 
+  /** Changes only the fields sent (at least one) and audits the changes and the old price. */
   update(id: Types.ObjectId, dto: UpdateProductDto, actor: AuthUser): Promise<Product> {
     const changes = Object.fromEntries(Object.entries(dto).filter(([, v]) => v !== undefined));
     if (Object.keys(changes).length === 0) {
       throw new BadRequestException('Send at least one field to change.');
     }
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const before = await this.products
         .findByIdAndUpdate(id, { $set: changes }, { session, returnDocument: 'before' })
         .lean()
@@ -131,7 +138,7 @@ export class ProductCommandsService {
       .filter((c) => c.newPriceCents !== c.oldPriceCents);
 
     if (!dto.dryRun && changes.length > 0) {
-      await this.connection.transaction(async (session) => {
+      await transaction(this.connection, async (session) => {
         // Each update only applies if the price is still the one we previewed (optimistic check).
         const result = await this.products.bulkWrite(
           changes.map((c) => ({

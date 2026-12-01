@@ -2,7 +2,8 @@
  * REQUIRED (BUILD_PLAN section 4, idempotency: no double refund), Step 4.5: write routes honour
  * an `Idempotency-Key`. A repeat gets the stored answer and does not refund again; ten requests at
  * once with one key make one refund; a key reused for another request is refused; keys are per
- * user; a refused request is replayed as the same refusal.
+ * user; a refused request is replayed as the same refusal. And (amendment 2026-12-01) a crash or
+ * a storage failure between the commit and the stored answer still gives one refund and a replay.
  */
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -103,5 +104,62 @@ describe('idempotency keys (e2e)', () => {
     await refund('support', undefined, payload).expect(201);
     await refund('support', undefined, payload).expect(201);
     expect(await refundsOf(orderId)).toBe(2); // no key: no deduplication, as before
+  });
+
+  /**
+   * Crash simulation (ADR 0040 amendment): replaces the interceptor's OWN store step, the one that
+   * runs after the route returned (called without a transaction session), for one test. The store
+   * step inside the write's transaction (called with a session) still runs. Restored afterwards.
+   * Before -> after: ('skip') -> that step does nothing, as if the process died right after the
+   * commit; ('fail') -> it throws, as if MongoDB failed just then.
+   */
+  async function breakStoreStepAfterRoute(mode: 'skip' | 'fail'): Promise<() => void> {
+    const url = new URL('../dist/idempotency/idempotency.interceptor.js', import.meta.url).href;
+    const { IdempotencyInterceptor } = (await import(url)) as {
+      IdempotencyInterceptor: { prototype: Record<string, (...args: unknown[]) => Promise<void>> };
+    };
+    const proto = IdempotencyInterceptor.prototype;
+    const original = proto.finish;
+    if (!original) throw new Error('IdempotencyInterceptor.finish not found');
+    proto.finish = function (this: unknown, ...args: unknown[]) {
+      if (args[3] !== undefined) return original.apply(this, args); // inside the transaction
+      if (mode === 'fail') return Promise.reject(new Error('simulated database failure'));
+      return Promise.resolve();
+    };
+    return () => {
+      proto.finish = original;
+    };
+  }
+
+  it('a write that committed is replayed even if the process died before storing its answer', async () => {
+    const orderId = takeOrder();
+    const payload = { orderId, amountCents: 400, reason: 'damaged' };
+    const restore = await breakStoreStepAfterRoute('skip');
+    let first;
+    try {
+      first = await refund('support', 'crash-after-commit', payload).expect(201);
+    } finally {
+      restore();
+    }
+    // Before the fix the key stayed `in_progress`: this retry got 409 for 24 hours.
+    const again = await refund('support', 'crash-after-commit', payload).expect(201);
+    expect(again.headers['idempotent-replayed']).toBe('true');
+    expect(body<RefundBody>(again)._id).toBe(body<RefundBody>(first)._id);
+    expect(await refundsOf(orderId)).toBe(1);
+  });
+
+  it('a failure while storing the answer never lets a retry write twice', async () => {
+    const orderId = takeOrder();
+    const payload = { orderId, amountCents: 450, reason: 'damaged' };
+    const restore = await breakStoreStepAfterRoute('fail');
+    try {
+      await refund('support', 'store-fails', payload).expect(500);
+    } finally {
+      restore();
+    }
+    // Before the fix the reservation was deleted on that 500, so this retry refunded again.
+    const again = await refund('support', 'store-fails', payload).expect(201);
+    expect(again.headers['idempotent-replayed']).toBe('true');
+    expect(await refundsOf(orderId)).toBe(1);
   });
 });

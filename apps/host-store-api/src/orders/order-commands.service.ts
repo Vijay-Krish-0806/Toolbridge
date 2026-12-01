@@ -1,3 +1,6 @@
+/**
+ * Order writes: create (price, stock, coupon), cancel, mark paid, update notes.
+ */
 import {
   BadRequestException,
   ConflictException,
@@ -19,6 +22,7 @@ import type { Order, OrderItem } from '../domain/order.schema.js';
 import { couponDiscountCents } from '../domain/pricing.js';
 import type { Product } from '../domain/product.schema.js';
 import type { CreateOrderDto } from './orders.write.dto.js';
+import { transaction } from '../common/transaction.js';
 
 /**
  * Order writes. Each one runs in a MongoDB transaction: the order, the stock it reserves or
@@ -39,6 +43,7 @@ export class OrderCommandsService {
     private readonly clock: Clock,
   ) {}
 
+  /** Creates a pending order: prices lines from the catalog, applies a coupon or (owner only) a manual discount, reserves stock in one warehouse, and audits it, all in one transaction. */
   async create(dto: CreateOrderDto, actor: AuthUser): Promise<Order> {
     if (dto.manualDiscountCents !== undefined && actor.role !== 'owner') {
       throw new ForbiddenException('Only the owner may give a manual discount.');
@@ -48,7 +53,7 @@ export class OrderCommandsService {
       throw new BadRequestException('Each SKU may appear only once. Use quantity for more units.');
     }
 
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const now = this.clock.now();
       const customerId = new Types.ObjectId(dto.customerId);
       if (!(await this.customers.exists({ _id: customerId }).session(session))) {
@@ -124,8 +129,9 @@ export class OrderCommandsService {
     });
   }
 
+  /** Cancels a pending or paid order and gives its reserved stock back. Other states -> 409. */
   cancel(id: Types.ObjectId, reason: string, actor: AuthUser): Promise<Order> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const order = await this.orders
         .findOneAndUpdate(
           { _id: id, status: { $in: ['pending', 'paid'] } },
@@ -176,8 +182,9 @@ export class OrderCommandsService {
     });
   }
 
+  /** pending -> paid (conditional update). Other states -> 409. */
   markPaid(id: Types.ObjectId, actor: AuthUser): Promise<Order> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const order = await this.orders
         .findOneAndUpdate(
           { _id: id, status: 'pending' },
@@ -203,8 +210,9 @@ export class OrderCommandsService {
     });
   }
 
+  /** Replaces the order's notes (free text, untrusted) and audits it. */
   updateNotes(id: Types.ObjectId, notes: string, actor: AuthUser): Promise<Order> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const order = await this.orders
         .findByIdAndUpdate(id, { $set: { notes } }, { session, returnDocument: 'after' })
         .lean()
@@ -271,6 +279,7 @@ export class OrderCommandsService {
     return { couponCode: coupon.code, couponDiscount: couponDiscountCents(coupon, subtotalCents) };
   }
 
+  /** The first warehouse that has every line in stock; none -> 409 (orders never ship from two warehouses). */
   private async pickWarehouse(items: OrderItem[], session: ClientSession): Promise<Warehouse> {
     const rows = await this.inventory
       .find({ productId: { $in: items.map((i) => i.productId) } })
@@ -288,12 +297,19 @@ export class OrderCommandsService {
     return warehouse;
   }
 
-  /** Next ORD-number. Two orders created at the same instant could pick the same number; the
-   * unique index rejects the second and its transaction rolls back (the caller can retry). */
+  /**
+   * Next ORD-number. Two orders created at the same instant could pick the same number; the
+   * unique index rejects the second and its transaction rolls back (the caller can retry).
+   * The numbers are TEXT, and text sorts digit by digit: "ORD-100000" < "ORD-99999". The
+   * `numericOrdering` collation compares the digits as numbers instead, so the highest is found
+   * past ORD-99999 too. (It cannot use the unique index, which has no collation: a scan of the
+   * orders, fine at this store's size.)
+   */
   private async nextOrderNumber(session: ClientSession): Promise<string> {
     const last = await this.orders
       .findOne({}, { number: 1 })
       .sort({ number: -1 })
+      .collation({ locale: 'en', numericOrdering: true })
       .session(session)
       .lean()
       .exec();

@@ -1,3 +1,6 @@
+/**
+ * The list of every Mongoose model of the host store, in one place.
+ */
 import type { Connection } from 'mongoose';
 import { auditEventSchema } from './audit-event.schema.js';
 import { couponSchema } from './coupon.schema.js';
@@ -27,20 +30,24 @@ export const MODEL = {
   Idempotency: { name: 'Idempotency', schema: idempotencySchema },
 } as const;
 
-/** Registers every model on one connection (not the global mongoose default). Used by the seed. */
+/**
+ * Registers every model on one connection (not the global mongoose default). Used by the seed.
+ * Names and schemas come from MODEL, so the seed and the API cannot register them differently.
+ */
 export function registerModels(connection: Connection) {
   return {
-    users: connection.model('User', userSchema),
-    products: connection.model('Product', productSchema),
-    inventory: connection.model('Inventory', inventorySchema),
-    customers: connection.model('Customer', customerSchema),
-    coupons: connection.model('Coupon', couponSchema),
-    orders: connection.model('Order', orderSchema),
-    shipments: connection.model('Shipment', shipmentSchema),
-    refunds: connection.model('Refund', refundSchema),
-    auditEvents: connection.model('AuditEvent', auditEventSchema),
-    idempotency: connection.model('Idempotency', idempotencySchema),
+    users: connection.model(MODEL.User.name, MODEL.User.schema),
+    products: connection.model(MODEL.Product.name, MODEL.Product.schema),
+    inventory: connection.model(MODEL.Inventory.name, MODEL.Inventory.schema),
+    customers: connection.model(MODEL.Customer.name, MODEL.Customer.schema),
+    coupons: connection.model(MODEL.Coupon.name, MODEL.Coupon.schema),
+    orders: connection.model(MODEL.Order.name, MODEL.Order.schema),
+    shipments: connection.model(MODEL.Shipment.name, MODEL.Shipment.schema),
+    refunds: connection.model(MODEL.Refund.name, MODEL.Refund.schema),
+    auditEvents: connection.model(MODEL.AuditEvent.name, MODEL.AuditEvent.schema),
+    idempotency: connection.model(MODEL.Idempotency.name, MODEL.Idempotency.schema),
   };
 }
 
+/** The typed models registerModels returns. */
 export type HostModels = ReturnType<typeof registerModels>;

@@ -1,3 +1,6 @@
+/**
+ * Customer writes: update phone, address and notes, with an audit record.
+ */
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Model, type Connection, type Types } from 'mongoose';
@@ -6,7 +9,9 @@ import type { AuthUser } from '../auth/auth.decorators.js';
 import type { Customer } from '../domain/customer.schema.js';
 import { MODEL } from '../domain/models.js';
 import type { UpdateCustomerDto } from './customers.dto.js';
+import { transaction } from '../common/transaction.js';
 
+/** Customer writes. */
 @Injectable()
 export class CustomerCommandsService {
   constructor(
@@ -15,6 +20,7 @@ export class CustomerCommandsService {
     private readonly audit: AuditService,
   ) {}
 
+  /** Changes only the fields sent (at least one), records an audit event, and returns the updated customer. */
   update(id: Types.ObjectId, dto: UpdateCustomerDto, actor: AuthUser): Promise<Customer> {
     const changes: Partial<Customer> = {};
     if (dto.phone !== undefined) changes.phone = dto.phone;
@@ -26,7 +32,7 @@ export class CustomerCommandsService {
     if (Object.keys(changes).length === 0) {
       throw new BadRequestException('Send at least one field to change.');
     }
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const customer = await this.customers
         .findByIdAndUpdate(id, { $set: changes }, { session, returnDocument: 'after' })
         .lean()

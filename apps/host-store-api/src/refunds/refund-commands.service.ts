@@ -1,3 +1,6 @@
+/**
+ * Refund writes (money!): request, approve, reject.
+ */
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Model, Types, type Connection } from 'mongoose';
@@ -8,6 +11,7 @@ import { notFoundOrConflict } from '../common/errors.js';
 import { MODEL } from '../domain/models.js';
 import type { Order } from '../domain/order.schema.js';
 import type { Refund, RefundReason } from '../domain/refund.schema.js';
+import { transaction } from '../common/transaction.js';
 
 /**
  * Two-step refunds: support or owner requests (pending), only the owner approves or rejects.
@@ -23,13 +27,14 @@ export class RefundCommandsService {
     private readonly clock: Clock,
   ) {}
 
+  /** Requests a refund (pending) on a shipped or delivered order, never more than what is left to refund. */
   request(
     orderId: string,
     amountCents: number,
     reason: RefundReason,
     actor: AuthUser,
   ): Promise<Refund> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const id = new Types.ObjectId(orderId);
       // Check and count in ONE atomic update: refundCommittedCents + amount must stay <= total.
       // A separate "read the sum, then insert" would let two parallel requests both pass.
@@ -90,21 +95,24 @@ export class RefundCommandsService {
     });
   }
 
+  /** Owner approves a pending refund: it becomes completed. */
   approve(id: Types.ObjectId, note: string | undefined, actor: AuthUser): Promise<Refund> {
     return this.decide(id, 'completed', note ?? null, actor);
   }
 
+  /** Owner rejects a pending refund; its amount stops counting against the order. */
   reject(id: Types.ObjectId, note: string, actor: AuthUser): Promise<Refund> {
     return this.decide(id, 'rejected', note, actor);
   }
 
+  /** The shared decision step: pending -> completed/rejected exactly once (conditional update), plus the audit record. */
   private decide(
     id: Types.ObjectId,
     status: 'completed' | 'rejected',
     note: string | null,
     actor: AuthUser,
   ): Promise<Refund> {
-    return this.connection.transaction(async (session) => {
+    return transaction(this.connection, async (session) => {
       const refund = await this.refunds
         .findOneAndUpdate(
           { _id: id, status: 'pending' },

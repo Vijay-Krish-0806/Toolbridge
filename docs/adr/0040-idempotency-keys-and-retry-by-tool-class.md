@@ -33,3 +33,16 @@ Only the API that performs the write can make it happen once; the client can onl
 - **Positive (tests):** host e2e: the same key twice is one refund with the same answer, ten parallel requests with one key are one refund, a reused key for another request is 422, keys are per user, a refusal is replayed as the same refusal. Worker e2e with real processes killed by SIGKILL between the refund and its answer: one refund, the same key sent twice, the run completes with the host's real answer, audit `ok`; without the key setting the same crash ends `outcome_unknown` with one refund. Unit: a keyed write retries with the same key; an unkeyed write never retries; a keyed write that already started is sent again. Removing the host's atomic reservation, or making the key change per attempt, makes a test fail.
 - **Negative:** exactly-once holds only for APIs that implement keys (others keep `outcome_unknown`); host storage of answers for 24 hours (one small document per write); a retry within 24 hours with the same key but a changed body is refused rather than performed.
 - **Follow-ups:** session (b): circuit breaker and per-tenant rate limiting (ADR 0041).
+
+## Amendment (2026-12-01): store the answer inside the write's transaction
+
+Found in the whole-project review. The host stored a key's answer AFTER the route returned, outside the route's transaction. Two gaps on the host side (the worker side was already covered):
+
+- A host crash between the commit and storing the answer left the key `in_progress` for its whole 24 hours: every retry got 409, although the write had happened. Safe (nothing ran twice), but stuck.
+- Worse: if storing the answer FAILED after the commit, the interceptor's error handler took it for a route error, deleted the reservation, and the retry performed the write a second time.
+
+**Decision:** every command service opens its transaction through `common/transaction.ts`, which stores the key's answer as the last step of the same transaction. The interceptor hands the key down with `AsyncLocalStorage` (`idempotency/idempotency-scope.ts`), so no method signature changes. The interceptor handles only the route's own errors (its `catchError` now comes before the store step), and deletes a reservation only while it is still `in_progress`.
+
+**Alternatives:** a lease that expires `in_progress` keys after a minute (not chosen: after a crash past the commit it would run the write again); the interceptor opening the transaction itself and passing the session to services (not chosen: more coupling for the same result).
+
+**Tests:** two host e2e cases simulate the crash and the storage failure; both give one refund and a replayed answer. Mutation-checked: without the in-transaction store both fail; with the old unconditional delete the second fails.
